@@ -527,3 +527,14 @@ See [hosted operations](https://github.com/codyfactory/cody/blob/main/deploy/fly
 for one-time dev/prod setup. Customers still upgrade explicitly and retain their
 private values, Secrets and PVCs; image aliases or chart publication do not update
 an existing installation.
+
+## GitHub author exclusions
+
+With an engine release supporting author exclusions, set
+`spec.github.on.pullRequest.excludeAuthors: ["dependabot[bot]", "renovate[bot]"]`
+on a Workflow. Exact logins compare case-insensitively against the PR author,
+not the sender. An otherwise eligible matching review passes as not applicable
+without running the review. Omit the field or use an empty list to retain normal
+review behavior. Install the updated Workflow CRD and compatible control and
+execution planes before enabling this policy. Upgrade the control plane first;
+older control planes ignore the new receipt field.
