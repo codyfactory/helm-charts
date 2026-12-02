@@ -538,3 +538,12 @@ without running the review. Omit the field or use an empty list to retain normal
 review behavior. Install the updated Workflow CRD and compatible control and
 execution planes before enabling this policy. Upgrade the control plane first;
 older control planes ignore the new receipt field.
+
+## GitHub review blocking threshold
+
+With an engine release supporting finding severity, set
+`spec.github.reporting.blockingThreshold` on a Workflow to `critical`, `major` or
+`minor`. It is the lowest finding severity that fails the Workflow's check. Omit it
+to use `major`. A review is judged by the value that admitted it, so a change
+applies from the next review of each pull request. Install the updated Workflow CRD
+before setting the field; an older CRD drops it and the Workflow keeps `major`.
