@@ -314,6 +314,10 @@ spec:
                       type: object
                       required: [checkName]
                       properties:
+                        blockingThreshold:
+                          description: Lowest finding severity that fails the check; omitted means major.
+                          type: string
+                          enum: [critical, major, minor]
                         maxAutomaticReviewHeads:
                           description: Maximum distinct assessed heads per review window; omitted or zero disables the limit.
                           type: integer
