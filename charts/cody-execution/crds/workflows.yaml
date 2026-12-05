@@ -131,6 +131,24 @@ spec:
                   type: object
                   required: [repository, "on", reporting]
                   properties:
+                    policy:
+                      description: A named instruction and rule set. Requires an engine release supporting policy document reviews.
+                      type: object
+                      required: [set]
+                      properties:
+                        set:
+                          type: string
+                          maxLength: 64
+                          pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$'
+                        repository:
+                          description: Optional shared policy repository available through this Workflow's GitHub connection.
+                          type: string
+                          maxLength: 1024
+                          pattern: '^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+$'
+                        mode:
+                          description: Enforce blocks according to the threshold; observe reports findings and evaluation gaps without blocking. An unavailable policy with no valid fallback requires action in either mode.
+                          type: string
+                          enum: [enforce, observe]
                     commands:
                       type: object
                       properties:
