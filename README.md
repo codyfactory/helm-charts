@@ -420,6 +420,34 @@ Before rollback, stop new toolbox work, remove toolbox grants, and let their lea
 
 Runtime setup is bounded to four concurrent discoveries and 60 seconds overall, including session cleanup. Each endpoint gets at most 30 seconds; larger inventories divide the setup budget across the required four-wide waves, reserving ten percent for scheduling overhead so early dead endpoints cannot consume every later endpoint’s attempt. `fail` prevents model startup when a server or an explicit tool is missing. `continue` exposes the available subset and gives the model an availability notice; a wholly unavailable server is retried on a subsequent turn. Revocation always fences access regardless of this policy. Keep server-specific routing guidance in the Agent's existing versioned skills or reference inputs.
 
+### Review policy documents
+
+With an engine release supporting document-based policy, a Workflow can select one
+set of Markdown instructions and rules:
+
+```yaml
+spec:
+  github:
+    policy:
+      set: engineering
+      repository: example/engineering-policy
+      mode: observe
+```
+
+`repository` is optional. Its contents must be accessible through the Workflow's
+GitHub connection. Omitting `policy` imports no documents; omitting `mode` means
+`enforce`. Each repository can assign a set to only one Workflow.
+
+Documents use `.cody/policies/engineering/instructions/` and
+`.cody/policies/engineering/rules/`. Repository policy is read from the PR base,
+so edits take effect after merge. Observe reports findings and evaluation gaps
+while passing the check. A source with no readable, valid current or fallback
+revision requires action in both modes.
+
+Upgrade the execution CRD and engine together before selecting a set. Helm does
+not upgrade existing CRDs automatically. Confirm the stored Workflow retains
+`spec.github.policy` after the CRD upgrade.
+
 ### GitHub document path selection
 
 With an engine release supporting codyfactory/docs#68, a GitHub Workflow can
