@@ -154,3 +154,9 @@ GitHub Workflow admission is now the only review intake ([Cody #133](https://git
 | cody-execution | `ghcr.io/codyfactory/cody-execution@sha256:9f0f4e564cce3153e38aa4aaab794937bae43d54c1059a7647883a873f8574f3` |
 | cody-runtime-general | `ghcr.io/codyfactory/cody-runtime-general@sha256:38ffb917a2ef55f3aad9f4eb54072486153f810de459cce9cf1bacca693855cc` |
 | cody-runtime-sre | `ghcr.io/codyfactory/cody-runtime-sre@sha256:9fe2bbb14a7fd1651cd151cd4ed90c85cbd8a5ad85f693071825c023478e4d87` |
+
+## Built-in Workflow commands
+
+The paired core change removes per-Workflow command catalogs. Move `spec.github.commands.rerunAliases` to `spec.github.rerunAliases` (likewise for `githubWorkflow`) and remove `commands.entries` and its wrapper. The CRD rejects `commands` with migration guidance. Built-in `review`, `rerun`, `waive` and `help` are available without aliases; an old empty catalog no longer disables commands. Help uses the connector trigger and platform waiver authorization.
+
+Stop command admission and settle pending selections before upgrading both planes. Migrate the CRDs and manifests together with the paired core release before resuming admission. Do not use this schema with old execution binaries; they do not read the flattened aliases. Retain historical receipts unchanged.
