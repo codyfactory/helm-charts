@@ -149,48 +149,21 @@ spec:
                           description: Enforce blocks according to the threshold; observe reports findings and evaluation gaps without blocking. An unavailable policy with no valid fallback requires action in either mode.
                           type: string
                           enum: [enforce, observe]
+                    rerunAliases:
+                      type: array
+                      maxItems: 32
+                      x-kubernetes-list-type: set
+                      items:
+                        type: string
+                        minLength: 1
+                        maxLength: 63
+                        pattern: '^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$'
                     commands:
                       type: object
-                      properties:
-                        rerunAliases:
-                          type: array
-                          maxItems: 32
-                          x-kubernetes-list-type: set
-                          items:
-                            type: string
-                            minLength: 1
-                            maxLength: 63
-                            pattern: '^[^\s\x00\r\n]([^\x00\r\n]*[^\s\x00\r\n])?$'
-                        entries:
-                          type: array
-                          maxItems: 32
-                          x-kubernetes-list-type: map
-                          x-kubernetes-list-map-keys: [name]
-                          items:
-                            type: object
-                            required: [name, usage, who, description]
-                            properties:
-                              name:
-                                type: string
-                                enum: [review, re-review, waive]
-                              targetPattern:
-                                type: string
-                                maxLength: 1024
-                              usage:
-                                type: string
-                                minLength: 1
-                                maxLength: 256
-                                pattern: '^[^\s\x00\r\n]([^\x00\r\n]*[^\s\x00\r\n])?$'
-                              who:
-                                type: string
-                                minLength: 1
-                                maxLength: 256
-                                pattern: '^[^\s\x00\r\n]([^\x00\r\n]*[^\s\x00\r\n])?$'
-                              description:
-                                type: string
-                                minLength: 1
-                                maxLength: 1024
-                                pattern: '^[^\s\x00\r\n]([^\x00\r\n]*[^\s\x00\r\n])?$'
+                      x-kubernetes-preserve-unknown-fields: true
+                      x-kubernetes-validations:
+                        - rule: "false"
+                          message: "commands was removed; move rerunAliases directly under the GitHub configuration and remove entries"
                     paths:
                       type: object
                       required: [onAllExcluded]
@@ -349,48 +322,21 @@ spec:
                   type: object
                   required: [checkName, baseBranch, actions]
                   properties:
+                    rerunAliases:
+                      type: array
+                      maxItems: 32
+                      x-kubernetes-list-type: set
+                      items:
+                        type: string
+                        minLength: 1
+                        maxLength: 63
+                        pattern: '^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$'
                     commands:
                       type: object
-                      properties:
-                        rerunAliases:
-                          type: array
-                          maxItems: 32
-                          x-kubernetes-list-type: set
-                          items:
-                            type: string
-                            minLength: 1
-                            maxLength: 63
-                            pattern: '^[^\s\x00\r\n]([^\x00\r\n]*[^\s\x00\r\n])?$'
-                        entries:
-                          type: array
-                          maxItems: 32
-                          x-kubernetes-list-type: map
-                          x-kubernetes-list-map-keys: [name]
-                          items:
-                            type: object
-                            required: [name, usage, who, description]
-                            properties:
-                              name:
-                                type: string
-                                enum: [review, re-review, waive]
-                              targetPattern:
-                                type: string
-                                maxLength: 1024
-                              usage:
-                                type: string
-                                minLength: 1
-                                maxLength: 256
-                                pattern: '^[^\s\x00\r\n]([^\x00\r\n]*[^\s\x00\r\n])?$'
-                              who:
-                                type: string
-                                minLength: 1
-                                maxLength: 256
-                                pattern: '^[^\s\x00\r\n]([^\x00\r\n]*[^\s\x00\r\n])?$'
-                              description:
-                                type: string
-                                minLength: 1
-                                maxLength: 1024
-                                pattern: '^[^\s\x00\r\n]([^\x00\r\n]*[^\s\x00\r\n])?$'
+                      x-kubernetes-preserve-unknown-fields: true
+                      x-kubernetes-validations:
+                        - rule: "false"
+                          message: "commands was removed; move rerunAliases directly under the GitHub configuration and remove entries"
                     paths:
                       type: object
                       required: [onAllExcluded]
