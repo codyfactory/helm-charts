@@ -73,9 +73,15 @@ spec:
                     reporting:
                       type: object
                       x-kubernetes-preserve-unknown-fields: true
-                      maxProperties: 1
+                      maxProperties: 2
                       required: [slack]
+                      anyOf:
+                        - maxProperties: 1
+                        - required: [progress]
                       properties:
+                        progress:
+                          type: boolean
+                          description: Show progress during execution. False defers delivery until the Agent returns its final result. Defaults to true.
                         slack:
                           type: object
                           required: [channelID]

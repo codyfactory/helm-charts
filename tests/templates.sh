@@ -391,3 +391,14 @@ for invalid in 'sandbox.nodeSelector={"pool":2}' 'sandbox.tolerations={}' 'sandb
     exit 1
   fi
 done
+
+helm show crds "$chart" | awk '
+  /^kind: CustomResourceDefinition$/ { workflow=0; inSpec=0; schedule=0; reporting=0 }
+  /^  name: workflows.execution.cody.so$/ { workflow=1 }
+  workflow && /^            spec:$/ { inSpec=1 }
+  /^            status:$/ { inSpec=0 }
+  inSpec && /^                [a-zA-Z]+:$/ { schedule=($1=="schedule:") }
+  schedule && /^                    [a-zA-Z]+:$/ { reporting=($1=="reporting:") }
+  reporting && /^                        progress:$/ { getline; if ($0=="                          type: boolean") found++ }
+  END { exit found!=1 }
+'

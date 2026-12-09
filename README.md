@@ -500,10 +500,30 @@ tick's nominal time. Without TTL, normal retention applies. A tick opens the
 next session after expiry or retirement.
 
 Omit `spec.schedule.reporting` to record outcomes without Slack publication.
-With Slack reporting, the first reportable completion creates a short execution
-status parent and posts the full result in its thread. Later ticks update that
-parent in place and add their results as replies. Skipped, missed and unstarted
-occurrences appear in Workflow status.
+Schedules with a destination show progress by default. Set
+`spec.schedule.reporting.progress: false` to wait for the final result.
+
+```yaml
+reporting:
+  progress: false
+  slack:
+    channelID: C0123456789
+```
+
+With progress disabled, the Agent can return one JSON object as its final
+answer. Use a nonempty summary and an explicit boolean.
+
+- `{"summary":"No change","publish":false}` keeps the run quiet.
+- `{"summary":"Three pods failed","publish":true}` posts only the summary.
+
+Plain text still publishes. A failed run, truncated result or invalid decision
+cannot request silence. The Workflow controls the destination. Direct questions
+still receive replies. The first visible result creates a parent and a threaded
+reply. Later visible results update that parent and add replies.
+
+Upgrade both planes and the Workflow CRD before setting `progress`. Older
+versions can reject the field or post the full answer. Remove the field and
+let admitted runs finish before a downgrade.
 
 Set `continuity: fresh` for an independent sandbox on each occurrence. Each
 reportable occurrence uses the same status-parent/result-thread presentation.
