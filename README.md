@@ -500,10 +500,17 @@ tick's nominal time. Without TTL, normal retention applies. A tick opens the
 next session after expiry or retirement.
 
 Omit `spec.schedule.reporting` to record outcomes without Slack publication.
-With Slack reporting, the first reportable completion creates a short execution
-status parent and posts the full result in its thread. Later ticks update that
-parent in place and add their results as replies. Skipped, missed and unstarted
-occurrences appear in Workflow status.
+By default, Slack schedules can show progress when execution starts.
+Set `spec.schedule.reporting.slack.selective: true` to delay messages until
+completion. A successful, untruncated result that starts with `NO_SLACK:`
+and includes a reason sends no message. Other results and execution failures
+remain visible. Direct mentions still receive replies. The first visible
+result creates a parent and a threaded reply. Later visible results update
+that parent and add replies. Skipped and missed ticks remain in Workflow status.
+
+Upgrade the control plane, execution plane and Workflow CRD before enabling
+this option. Older planes can ignore it and publish the result. To roll back,
+remove the option and let admitted runs finish before downgrading.
 
 Set `continuity: fresh` for an independent sandbox on each occurrence. Each
 reportable occurrence uses the same status-parent/result-thread presentation.

@@ -87,6 +87,9 @@ spec:
                                   message: Slack threads configuration was removed; reporting follows sandbox continuity
                             followUps:
                               type: boolean
+                            selective:
+                              type: boolean
+                              description: Defer Slack posts until completion. A successful, complete report that starts with "NO_SLACK:" and gives a reason stays silent.
                             connectorRef:
                               type: string
                               pattern: '^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$'
