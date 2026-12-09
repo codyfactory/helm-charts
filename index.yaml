@@ -3,6 +3,15 @@ entries:
   cody-execution:
   - apiVersion: v2
     appVersion: 0.6.9-48a458a055cf
+    created: "2026-12-09T19:08:07.643710384Z"
+    description: Cody execution plane and persistent Sandboxes
+    digest: b34b226238a6e8671df85c5c4f69c6e106e3cd423f06ef7a4b6275c0f2ba1a68
+    name: cody-execution
+    urls:
+    - https://raw.githubusercontent.com/codyfactory/helm-charts/main/cody-execution-0.6.18.tgz
+    version: 0.6.18
+  - apiVersion: v2
+    appVersion: 0.6.9-48a458a055cf
     created: "2026-12-07T15:28:25.824281143Z"
     description: Cody execution plane and persistent Sandboxes
     digest: f7335de3c8ea8180026a47ac0b226c52cd01f4b9f3b0c2d77f7aaa7d63dd05a2
