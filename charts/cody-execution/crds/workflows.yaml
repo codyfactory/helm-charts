@@ -73,9 +73,15 @@ spec:
                     reporting:
                       type: object
                       x-kubernetes-preserve-unknown-fields: true
-                      maxProperties: 1
+                      maxProperties: 2
                       required: [slack]
+                      anyOf:
+                        - maxProperties: 1
+                        - required: [progress]
                       properties:
+                        progress:
+                          type: boolean
+                          description: Show progress during execution. False defers delivery until the Agent returns its final result. Defaults to true.
                         slack:
                           type: object
                           required: [channelID]
@@ -87,9 +93,6 @@ spec:
                                   message: Slack threads configuration was removed; reporting follows sandbox continuity
                             followUps:
                               type: boolean
-                            selective:
-                              type: boolean
-                              description: Defer Slack posts until completion. A successful, complete report that starts with "NO_SLACK:" and gives a reason stays silent.
                             connectorRef:
                               type: string
                               pattern: '^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$'
