@@ -1,4 +1,4 @@
-image: "ghcr.io/codyfactory/cody-execution@sha256:2ff8247c78c587501fa19ae411c68730bb95beeb134dda47e7207efff7077dd3"
+image: "ghcr.io/codyfactory/cody-execution@sha256:132e6830c9b091100c5b19ebc8ef76adca68ee6d5ced9a73cc43f12cbf8dc253"
 installation: ""
 gatewayURL: ""
 installationToken: ""
@@ -36,7 +36,7 @@ networkPolicy:
 scheduling: {}
 onboarding:
   enabled: false
-  image: "ghcr.io/codyfactory/cody-runtime-general@sha256:ef238af54165508bfde1231cfc55ef3d0788b4633d0f001d4a8519bfc9b79025"
+  image: "ghcr.io/codyfactory/cody-runtime-general@sha256:e02254faaebc466a5a79452db05de9211710710d1cbe790d29161a7730b5d78a"
   model: cody/codex-v1
 assetAccess:
   azure:
