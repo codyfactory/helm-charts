@@ -2,7 +2,7 @@
 
 This is the canonical public chart source for Cody's customer execution plane. Cody hosts coordination and inference; customers install execution in their own Kubernetes cluster. No Cody laptop CLI, Apple account, package repository or GitHub Actions is needed.
 
-Chart `0.6.9` pins execution build `0.6.9-48a458a055cf`. It uses delivery protocol 4; see [UPGRADE.md](UPGRADE.md) for CRD updates and supported upgrade requirements.
+Chart defaults pin execution build `0.7.7-dev.48986576889.1`, runtime release `0.6.0`, and delivery protocol 7. The control plane must already use protocol 7. See [UPGRADE.md](UPGRADE.md) for the breaking protocol change, CRD updates, and supported upgrade requirements.
 
 ## Independent chart releases
 

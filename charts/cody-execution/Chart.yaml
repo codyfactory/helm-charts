@@ -1,5 +1,5 @@
 apiVersion: v2
 name: cody-execution
 version: 0.6.9
-appVersion: 0.6.9-48a458a055cf
+appVersion: 0.7.7-dev.48986576889.1
 description: Cody execution plane and persistent Sandboxes
