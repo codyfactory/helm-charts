@@ -48,6 +48,30 @@ Execution reads its installation token at startup, so the explicit restart above
 
 For existing-Secret mode, update only the customer-owned installation Secret using your secret manager/file input. Then use the same explicit rollout restart/status sequence and verify fresh connectivity before revoking the predecessor. Do not switch to inline mode or rotate the runtime/Attach Secret. Reinstalling with lost Helm metadata, retained claims or a missing runtime Secret requires explicit diagnosis, not adoption or fresh initialization. Helm uninstall leaves StatefulSet-generated PVCs, but do not rely on uninstall as a migration procedure.
 
+## Runtime 0.6.0 release images
+
+Built from Cody commit `ea17edd892880c1843ef227df4cc3789c9dce802`, product
+build `0.7.7-dev.48986576889.1`. The runtime release is `0.6.0`, delivery
+protocol is `7`, and runtime-image protocol is `2`. The chart publisher assigns
+the package version after source verification; appVersion is the product label.
+
+**Breaking change:** delivery protocol moves from `4` to `7`. The control plane
+and execution plane require equal delivery protocol revisions. The hosted
+control plane must run protocol `7` before this chart publishes or is installed.
+Use the matching control-plane build from this Cody source. For a rollback,
+pair the old execution image with a protocol `4` control plane; reverting only
+the execution image leaves delivery incompatible. Follow the supported release
+transition and preserve installation credentials, receipts, and Sandbox PVCs.
+
+The execution and general references below are chart defaults. SRE has no chart
+default; use its matching reference when selecting an SRE Agent image.
+
+| Image | Immutable reference |
+| --- | --- |
+| cody-execution | `ghcr.io/codyfactory/cody-execution@sha256:132e6830c9b091100c5b19ebc8ef76adca68ee6d5ced9a73cc43f12cbf8dc253` |
+| cody-runtime-general | `ghcr.io/codyfactory/cody-runtime-general@sha256:e02254faaebc466a5a79452db05de9211710710d1cbe790d29161a7730b5d78a` |
+| cody-runtime-sre | `ghcr.io/codyfactory/cody-runtime-sre@sha256:8911a612b390aafcbbd73bec5442928a49e44ddfc497c91eba409985d00ae3aa` |
+
 ## Previous greenfield Sandbox baseline
 
 The current baseline uses installation delivery protocol 3 and runtime-image
