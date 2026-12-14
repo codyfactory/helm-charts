@@ -391,6 +391,21 @@ for invalid in 'sandbox.nodeSelector={"pool":2}' 'sandbox.tolerations={}' 'sandb
     exit 1
   fi
 done
+if rg -q -- '--sandbox-classes' <<<"$rendered"; then
+  echo 'Sandbox classes flag rendered without classes' >&2
+  exit 1
+fi
+classes="$(helm template fixture "$chart" -f "$values" --set-json 'sandbox.classes={"device":{"extendedResources":{"example.com/dev":1},"supplementalGroups":[993],"nodeSelector":{"dedicated":"dev"},"tolerations":[{"key":"dedicated","operator":"Equal","value":"dev","effect":"NoSchedule"}]}}')"
+assert_sandbox_argument "$classes" --sandbox-classes '"{\"device\":{\"extendedResources\":{\"example.com/dev\":1},\"nodeSelector\":{\"dedicated\":\"dev\"},\"supplementalGroups\":[993],\"tolerations\":[{\"effect\":\"NoSchedule\",\"key\":\"dedicated\",\"operator\":\"Equal\",\"value\":\"dev\"}]}}"'
+for invalid in 'sandbox.classes={"Device":{}}' 'sandbox.classes={"device":{"seccompProfile":"Unconfined"}}' 'sandbox.classes={"device":{"extendedResources":{"dev":1}}}' 'sandbox.classes={"device":{"extendedResources":{"example.com/dev":0}}}' 'sandbox.classes={"device":{"supplementalGroups":[0]}}' 'sandbox.classes={"device":{"tolerations":[{"operator":"Invalid"}]}}'; do
+  if helm template fixture "$chart" -f "$values" --set-json "$invalid" >/dev/null 2>&1; then
+    echo "Invalid sandbox class unexpectedly rendered: $invalid" >&2
+    exit 1
+  fi
+done
+crds="$(helm show crds "$chart")"
+rg -q "class: \{type: string, minLength: 1, maxLength: 63" <<<"$crds"
+rg -q '^                sandboxClasses:$' <<<"$crds"
 
 helm show crds "$chart" | awk '
   /^kind: CustomResourceDefinition$/ { workflow=0; inSpec=0; schedule=0; reporting=0 }

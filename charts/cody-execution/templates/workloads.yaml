@@ -122,6 +122,10 @@ spec:
             - {{ $.Values.sandbox.nodeSelector | toJson | quote }}
             - --sandbox-tolerations
             - {{ $.Values.sandbox.tolerations | toJson | quote }}
+            {{- with $.Values.sandbox.classes }}
+            - --sandbox-classes
+            - {{ . | toJson | quote }}
+            {{- end }}
             - --sandbox-ephemeral-storage-request
             - {{ index $.Values.sandbox.resources.requests "ephemeral-storage" | quote }}
             - --sandbox-ephemeral-storage-limit

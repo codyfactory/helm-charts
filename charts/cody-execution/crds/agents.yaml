@@ -73,6 +73,11 @@ spec:
                   required: [name]
                   properties:
                     name: {type: string, minLength: 1, maxLength: 253}
+                sandbox:
+                  type: object
+                  x-kubernetes-preserve-unknown-fields: true
+                  properties:
+                    class: {type: string, minLength: 1, maxLength: 63, pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'}
                 image:
                   type: string
                   maxLength: 512

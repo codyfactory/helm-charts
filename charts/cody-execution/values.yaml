@@ -17,6 +17,8 @@ receipts:
 sandbox:
   nodeSelector: {}
   tolerations: []
+  # Sandbox classes that AccessProfiles grant and Agents request, keyed by class name.
+  classes: {}
   storageClass: ""
   workspaceSize: 1Gi
   idleTimeout: 15m

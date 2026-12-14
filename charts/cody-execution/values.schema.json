@@ -139,6 +139,44 @@
               }
             }
           }
+        },
+        "classes": {
+          "type": "object",
+          "propertyNames": {
+            "maxLength": 63,
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "extendedResources": {
+                "type": "object",
+                "propertyNames": {
+                  "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/[A-Za-z0-9]([-A-Za-z0-9_.]*[A-Za-z0-9])?$"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "supplementalGroups": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535
+                }
+              },
+              "nodeSelector": {
+                "$ref": "#/properties/sandbox/properties/nodeSelector"
+              },
+              "tolerations": {
+                "$ref": "#/properties/sandbox/properties/tolerations"
+              }
+            }
+          }
         }
       },
       "additionalProperties": false
