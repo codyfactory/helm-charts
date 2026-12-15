@@ -134,6 +134,13 @@ state. The separate `assetValidation.size` emptyDir defaults to `2Gi`; it does
 not share receipt storage. `sandbox.storageClass` selects storage for newly
 created Sandbox PVCs; an empty value uses the cluster's default StorageClass.
 
+`sandbox.classes` defines named Sandbox pod shapes, keyed by class name:
+`extendedResources`, `supplementalGroups`, `nodeSelector` and `tolerations`.
+An AccessProfile grants classes with `spec.sandboxClasses`, and an Agent
+requests one with `spec.sandbox.class` (this needs `accessProfileRef` and the
+access broker). The chart renders `--sandbox-classes` only when classes are
+set. The execution image must support that flag.
+
 ## Local verification
 
 ```sh
