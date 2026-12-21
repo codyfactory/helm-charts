@@ -45,7 +45,7 @@ test('Public package bytes are verified before tag-specific metadata publication
     await assert.rejects(receipt(f.plan,f.env,async()=>({status:404})),/HTTP 404/);
   } finally {f.cleanup();}
 });
-test('Successful public provenance survives reruns unchanged and can still notify',async()=>{
+test('Successful public provenance survives publication retries unchanged',async()=>{
   const f=await fixture();
   try {
     f.existing();

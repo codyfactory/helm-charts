@@ -12,12 +12,10 @@ A larger explicit version in Chart.yaml takes precedence over the automatic patc
 The publication commit changes only the new archive and index entry, so it does
 not trigger another publication. Re-running the same verified source never repackages it; publication metadata can be completed on retry. Chart source in `charts/` keeps its baseline
 version; the published archive receives its own version during packaging.
-Existing image defaults are preserved. The publisher builds no images; its completed publication notifies core hosted delivery, which tests the selected artifacts and deploys dev when enabled.
+Chart publication preserves the existing image defaults. The publisher builds no images. Downstream GitOps policies determine when installations adopt a new chart.
 
-Publication uses the existing `CODY_RELEASE_APP_ID` and
-`CODY_RELEASE_APP_PRIVATE_KEY` with contents-write access to this repository.
-The old `RELEASE_NOTIFICATIONS_ENABLED` switch is no longer used. The private
-runner must be available for verification and publication.
+Publication uses `CODY_RELEASE_APP_ID` and `CODY_RELEASE_APP_PRIVATE_KEY` with Contents write
+and Actions read permissions on this repository. Verification and publication use the private runner.
 
 ## Install
 
@@ -153,7 +151,7 @@ The example digests and token are synthetic lint fixtures. Real controller/nativ
 
 ## Manual publication
 
-No Actions or Pages deployment is required. Authenticate Git through your usual GitHub credentials. Never overwrite any published version, tag or package. First build/push public execution/general/SRE images from the same clean core commit and verify anonymous amd64/arm64 pulls, following the core [rollout guide](https://github.com/codyfactory/cody/blob/codex/saas-onboarding-v2-spec/deploy/fly/SAAS-HELM.md).
+No Actions or Pages deployment is required. Authenticate Git through your usual GitHub credentials. Never overwrite any published version, tag or package. Select published execution, general and SRE images from the same [core image release](https://github.com/codyfactory/cody/blob/main/docs/image-releases.md) and verify anonymous amd64 and arm64 pulls.
 
 Set a **new unused version** in `charts/cody-execution/Chart.yaml`. Pin `values.yaml`'s `image` and `onboarding.image` to the real public execution and general-runtime digests. Validate with actual production values (never commit private values). Then:
 
@@ -555,7 +553,7 @@ Workflows report source authorization and conflicts through `status.sources`, `S
 
 PRs and main use `codyfactory-private`, pinned mise tools/actionlint, lint/template/schema/package tests and published-history checks. Existing archive bytes and index digests cannot be replaced or removed.
 
-## Hosted release handoff
+## Publication metadata
 
 After publishing a verified chart, CI downloads its public archive, checks size and
 SHA-256, and writes `publication.json` on the existing `cody-execution-VERSION`
@@ -564,24 +562,10 @@ runs. Retrying metadata publication preserves the package bytes and source ident
 An already successful receipt keeps its original Verify/publisher attempt, so a
 cancelled rerun cannot invalidate it. Incomplete or failed provenance can be repaired
 for the same bytes. Metadata lookup targets one tag and includes draft releases.
-Archive/index-only commits do not publish or notify again.
+Archive/index-only commits do not publish again.
 
-A successful publication notifies core's `hosted-release.yml`. Core selects published
-core/UI/chart artifacts, runs paired acceptance and automatically deploys hosted dev
-once configured. Explicit production promotion uses that same chart archive; it
-never republishes or renumbers the chart to match a hosted version. Portal values
-select accepted image digests. The Helm version shown by the portal remains the
-actual chart version, even when the hosted release ID is a prerelease.
-
-Merge the core hosted workflow before these notifications. The release App needs
-Contents write and Actions read on this repo, and Actions write on core, requested in separate scoped
-tokens. Use the existing private runner; no Fly/AKS or live database credentials are
-needed here. The obsolete `RELEASE_NOTIFICATIONS_ENABLED` switch is not used.
-
-See [hosted operations](https://github.com/codyfactory/cody/blob/main/deploy/fly/RELEASES.md)
-for one-time dev/prod setup. Customers still upgrade explicitly and retain their
-private values, Secrets and PVCs; image aliases or chart publication do not update
-an existing installation.
+Customers select a chart version through Helm or their GitOps configuration.
+Preserve private values, Secrets and PVCs during upgrades.
 
 ## GitHub author exclusions
 

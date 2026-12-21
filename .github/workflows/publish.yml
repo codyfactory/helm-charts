@@ -45,9 +45,3 @@ jobs:
           GH_TOKEN: ${{ steps.writer.outputs.token }}
           VERIFY_RUN_ID: ${{ github.event.workflow_run.id }}
         run: node scripts/publication.mjs artifacts/chart-publication.json
-      - uses: actions/upload-artifact@v4
-        if: hashFiles('artifacts/publication.json') != ''
-        with:
-          name: component-publication
-          overwrite: true
-          path: artifacts/publication.json
