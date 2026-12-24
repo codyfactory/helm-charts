@@ -59,10 +59,12 @@ spec:
                       minProperties: 1
                       additionalProperties: {type: string, enum: [read, write]}
                       x-kubernetes-validations:
-                        - rule: self.all(k, k in ['contents', 'pull_requests', 'actions'])
-                          message: Only Cody contents, pull_requests and actions capabilities are supported
+                        - rule: self.all(k, k in ['contents', 'pull_requests', 'actions', 'checks'])
+                          message: Only Cody contents, pull_requests, actions and checks capabilities are supported
                         - rule: "!('actions' in self) || self.actions == 'read'"
                           message: Actions capability supports read only
+                        - rule: "!('checks' in self) || self.checks == 'read'"
+                          message: Checks capability supports read only
                 packageRegistries:
                   type: array
                   minItems: 1

@@ -263,8 +263,8 @@ Networking Services (ACNS); rendered manifests alone do not prove enforcement.
 
 `examples/github-profile.yaml` provides reader and contributor AccessProfiles.
 The capabilities are `contents` and `pull_requests`, each `read` or `write`,
-and `actions: read`. Actions write is unsupported and reviews receive no implicit
-Actions permission.
+`actions: read` and `checks: read`. Actions write and Checks write are unsupported
+and reviews receive no implicit Actions or Checks permission.
 GitHub-only profiles need no selected Kubernetes ServiceAccount. Azure still
 requires its Kubernetes identity. Writes use standing administrator grants and
 retain GitHub's native scope: apply branch protections/rulesets and inspect App
