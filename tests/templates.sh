@@ -249,6 +249,8 @@ if rg -q 'kind: CiliumNetworkPolicy' <<<"$external_downloads"; then
   exit 1
 fi
 rg -q -F "!('actions' in self) || self.actions == 'read'" charts/cody-execution/crds/accessprofiles.yaml
+rg -q -F "self.all(k, k in ['contents', 'pull_requests', 'actions', 'checks'])" charts/cody-execution/crds/accessprofiles.yaml
+rg -q -F "!('checks' in self) || self.checks == 'read'" charts/cody-execution/crds/accessprofiles.yaml
 
 unenforced="$(helm template fixture "$chart" -f "$values" -f examples/github-broker.yaml --set 'accessBroker.networkPolicy.provider=none,networkPolicy.enabled=false,accessBroker.networkPolicy.externalEnforcementConfigured=false')"
 if rg -q 'kind: CiliumNetworkPolicy' <<<"$unenforced"; then
