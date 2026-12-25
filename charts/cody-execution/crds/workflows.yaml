@@ -337,6 +337,9 @@ spec:
                           type: integer
                           format: int64
                           minimum: 0
+                        parallelFollowUp:
+                          description: Review later pushes with parallel agents that read only what changed; omitted or false reviews the whole pull request again.
+                          type: boolean
                         checkName:
                           type: string
                           minLength: 1

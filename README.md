@@ -586,3 +586,14 @@ With an engine release supporting finding severity, set
 to use `major`. A review is judged by the value that admitted it, so a change
 applies from the next review of each pull request. Install the updated Workflow CRD
 before setting the field; an older CRD drops it and the Workflow keeps `major`.
+
+## GitHub parallel follow-up reviews
+
+With an engine release supporting parallel follow-ups, set
+`spec.github.reporting.parallelFollowUp: true` on a Workflow. After the first
+review, each push is reviewed by parallel agents that read only what changed and
+decide the open findings. Omit it or use `false` to review the whole pull request
+again. Reviews requested with a command or GitHub's Re-run button always read the
+whole pull request, and so do pushes that the follow-up cannot decide. Install the
+updated Workflow CRD and compatible control and execution planes before setting the
+field; an older CRD drops it and an older plane ignores it.
