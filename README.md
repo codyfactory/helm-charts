@@ -449,6 +449,13 @@ so edits take effect after merge. Observe reports findings and evaluation gaps
 while passing the check. A source with no readable, valid current or fallback
 revision requires action in both modes.
 
+With an engine release supporting it, set `skipIfNoRulesMatch: true` on a
+Workflow that only checks policy. When no rule matches the changed files and no
+earlier finding is open, the check passes as "No rules selected" without starting
+an agent. Omit it or use `false` on a Workflow that also owes a general review.
+Install the updated Workflow CRD and a compatible control plane before setting
+the field; an older CRD drops it and an older control plane ignores it.
+
 Upgrade the execution CRD and engine together before selecting a set. Helm does
 not upgrade existing CRDs automatically. Confirm the stored Workflow retains
 `spec.github.policy` after the CRD upgrade.

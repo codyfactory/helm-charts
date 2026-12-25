@@ -430,3 +430,14 @@ helm show crds "$chart" | awk '
   reporting && /^                        parallelFollowUp:$/ { getline; getline; if ($0=="                          type: boolean") found++ }
   END { exit found!=1 }
 '
+
+helm show crds "$chart" | awk '
+  /^kind: CustomResourceDefinition$/ { workflow=0; inSpec=0; github=0; policy=0 }
+  /^  name: workflows.execution.cody.so$/ { workflow=1 }
+  workflow && /^            spec:$/ { inSpec=1 }
+  /^            status:$/ { inSpec=0 }
+  inSpec && /^                [a-zA-Z]+:$/ { github=($1=="github:") }
+  github && /^                    [a-zA-Z]+:$/ { policy=($1=="policy:") }
+  policy && /^                        skipIfNoRulesMatch:$/ { getline; getline; if ($0=="                          type: boolean") found++ }
+  END { exit found!=1 }
+'

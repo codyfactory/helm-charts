@@ -158,6 +158,9 @@ spec:
                           description: Enforce blocks according to the threshold; observe reports findings and evaluation gaps without blocking. An unavailable policy with no valid fallback requires action in either mode.
                           type: string
                           enum: [enforce, observe]
+                        skipIfNoRulesMatch:
+                          description: Pass the check without starting an agent when no policy rule matches the changed files and no earlier finding is open; omitted or false still runs the general review.
+                          type: boolean
                     rerunAliases:
                       type: array
                       maxItems: 32
