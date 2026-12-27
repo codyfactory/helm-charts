@@ -15,7 +15,7 @@
 {{- $scheme := ternary "https" "http" (eq $transport "tls") -}}
 {{- $feedScheme := ternary "https" "http" (eq $feedTransport "tls") -}}
 {{- $ca := $broker.caSecret -}}
-{{- if lt (int $broker.replicas) 2 -}}{{- fail "accessBroker.replicas must be at least 2" -}}{{- end -}}
+{{- if lt (int $broker.replicas) 1 -}}{{- fail "accessBroker.replicas must be at least 1" -}}{{- end -}}
 {{- if not (or (eq $broker.networkPolicy.provider "none") (and (eq $broker.networkPolicy.provider "cilium") .Values.networkPolicy.enabled) (and (eq $broker.networkPolicy.provider "external") $broker.networkPolicy.externalEnforcementConfigured)) -}}
 {{- fail "Broker requires enabled Cilium enforcement or explicitly configured external equivalent enforcement" -}}
 {{- end -}}
@@ -61,6 +61,15 @@ spec:
     spec:
       serviceAccountName: {{ $.Release.Name }}-broker-{{ $mode }}
       terminationGracePeriodSeconds: 30
+      {{- with $broker.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- range . }}
+        - {{- toYaml . | nindent 10 }}
+          labelSelector:
+            matchLabels:
+              app: {{ $.Release.Name }}-broker-{{ $mode }}
+        {{- end }}
+      {{- end }}
       securityContext:
         runAsNonRoot: true
         seccompProfile:

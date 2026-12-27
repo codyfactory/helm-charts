@@ -184,6 +184,22 @@ Only chart sources, generic CRDs, packages/index and public docs belong here. No
 
 `accessBroker.enabled` deploys the portable Kubernetes proxy; `accessBroker.azure.enabled` independently opts into the Azure issuer and defaults to false. Use matching execution, runtime and chart revisions. On upgrades, apply the updated CRDs from `charts/cody-execution/crds/` before updating Agents or creating AccessProfiles; Helm does not upgrade existing CRDs from the chart’s `crds/` directory. The brokers default to two replicas per enabled component. Merge does not deploy or grant access.
 
+`accessBroker.replicas` applies to every enabled broker and accepts 1 or more. With one replica, agents lose that broker's access while its Pod is replaced after a node loss or eviction.
+
+`accessBroker.topologySpreadConstraints` controls placement for each broker; the chart adds the matching `labelSelector`. By default it prefers one replica per node but still schedules when only one node is available. To require separate nodes, replace the list:
+
+```yaml
+accessBroker:
+  replicas: 2
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      matchLabelKeys: [pod-template-hash]
+```
+
+With `DoNotSchedule`, replicas stay Pending when there are not enough eligible nodes. Set an empty list to leave placement to the cluster's scheduler defaults.
+
 Each Agent may reference one namespaced `AccessProfile`. Platform administrators manage the profile, Agent reference and all selected-identity grants through GitOps. Cody resolves object UIDs internally; Helm no longer accepts `accessBroker.identities`. A profile and its selected ServiceAccount must be in the Agent's namespace. A ServiceAccount can receive resource RoleBindings in other namespaces without a cross-namespace profile reference.
 
 ```yaml
