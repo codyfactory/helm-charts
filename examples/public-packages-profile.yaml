@@ -1,0 +1,12 @@
+apiVersion: execution.cody.so/v1alpha1
+kind: AccessProfile
+metadata:
+  name: public-package-reader
+spec:
+  packageRegistries:
+    - name: npm-public
+      endpoints:
+        - https://registry.npmjs.org/
+        - https://registry.yarnpkg.com/
+      auth:
+        anonymous: {}
