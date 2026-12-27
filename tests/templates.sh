@@ -101,12 +101,27 @@ if rg -q 'serviceaccounts/token|impersonate' <<<"$azure_broker"; then
   echo 'Chart must not create admin-owned selected-identity grants' >&2
   exit 1
 fi
-for invalid in 'accessBroker.replicas=1' 'accessBroker.networkPolicy.externalEnforcementConfigured=false' 'accessBroker.enabled=false,accessBroker.azure.enabled=true' 'accessBroker.transport.mode=invalid' 'accessBroker.tlsSecret=unexpected' 'accessBroker.caSecret=unexpected' 'accessBroker.transport.mode=tls' 'accessBroker.identities[0].agentUID=retired'; do
+for invalid in 'accessBroker.replicas=0' 'accessBroker.topologySpreadConstraints[0].whenUnsatisfiable=Sometimes' 'accessBroker.networkPolicy.externalEnforcementConfigured=false' 'accessBroker.enabled=false,accessBroker.azure.enabled=true' 'accessBroker.transport.mode=invalid' 'accessBroker.tlsSecret=unexpected' 'accessBroker.caSecret=unexpected' 'accessBroker.transport.mode=tls' 'accessBroker.identities[0].agentUID=retired'; do
   if helm template fixture "$chart" -f "$values" -f examples/broker.yaml --set "$invalid" >/dev/null 2>&1; then
     echo "Invalid broker configuration unexpectedly rendered: $invalid" >&2
     exit 1
   fi
 done
+spread="$(helm template fixture "$chart" -f "$values" -f examples/broker.yaml --set accessBroker.azure.enabled=true)"
+test "$(rg -c '^      topologySpreadConstraints:$' <<<"$spread")" = 2
+test "$(rg -c 'whenUnsatisfiable: ScheduleAnyway' <<<"$spread")" = 2
+for mode in kubernetes azure; do
+  rg -U -q "whenUnsatisfiable: ScheduleAnyway\n          labelSelector:\n            matchLabels:\n              app: fixture-broker-$mode\n" <<<"$spread"
+done
+strict="$(helm template fixture "$chart" -f "$values" -f examples/broker.yaml --set-json 'accessBroker.topologySpreadConstraints=[{"maxSkew":1,"topologyKey":"topology.kubernetes.io/zone","whenUnsatisfiable":"DoNotSchedule"}]')"
+rg -q 'topologyKey: topology.kubernetes.io/zone' <<<"$strict"
+rg -q 'whenUnsatisfiable: DoNotSchedule' <<<"$strict"
+single="$(helm template fixture "$chart" -f "$values" -f examples/broker.yaml --set accessBroker.replicas=1 --set-json 'accessBroker.topologySpreadConstraints=[]' --show-only templates/access-broker.yaml)"
+rg -q '^  replicas: 1$' <<<"$single"
+if rg -q 'topologySpreadConstraints' <<<"$single"; then
+  echo 'Empty topologySpreadConstraints unexpectedly rendered' >&2
+  exit 1
+fi
 plaintext="$(helm template fixture "$chart" -f "$values" -f examples/broker.yaml --set accessBroker.transport.mode=plaintext)"
 rg -q -- '--transport-mode=plaintext' <<<"$plaintext"
 rg -q -- '--broker-feed-transport-mode=plaintext' <<<"$plaintext"
