@@ -94,9 +94,10 @@ spec:
                       auth:
                         type: object
                         x-kubernetes-validations:
-                          - rule: has(self.bearer) != has(self.basic)
-                            message: Exactly one of bearer or basic authentication is required
+                          - rule: '[has(self.anonymous), has(self.bearer), has(self.basic)].exists_one(selected, selected)'
+                            message: Exactly one of anonymous, bearer or basic authentication is required
                         properties:
+                          anonymous: {type: object, maxProperties: 0}
                           bearer:
                             type: object
                             required: [secretRef]

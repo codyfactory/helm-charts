@@ -381,8 +381,13 @@ when enforcement is enabled. External policies must provide equivalent isolation
 
 `examples/packages-profile.yaml` shows two registries with different credentials.
 Each entry contains a unique `name`, nonoverlapping HTTPS `endpoints`, and exactly
-one of `auth.bearer.secretRef: {name, key}` or
-`auth.basic: {secretRef: {name}, usernameKey, passwordKey}`. All Secret references
+one of `auth.anonymous: {}`, `auth.bearer.secretRef: {name, key}` or
+`auth.basic: {secretRef: {name}, usernameKey, passwordKey}`. Use `anonymous` for
+public registries, as in
+[public-packages-profile.yaml](examples/public-packages-profile.yaml): the broker
+sends no upstream credential and no Secret is needed. Every controller, broker and
+Agent image must support anonymous access before a profile uses it; older images
+reject the grant. All Secret references
 resolve in the Agent namespace. Basic Secret values are the raw username and
 password/PAT, not an already encoded Authorization header. Provision Secrets
 separately through the operator's normal secret-management mechanism. Only the
