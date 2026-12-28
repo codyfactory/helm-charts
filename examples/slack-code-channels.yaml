@@ -1,0 +1,10 @@
+# Apply only after both planes support Slack Code Channels and the app is ready.
+apiVersion: execution.cody.so/v1alpha1
+kind: Workflow
+metadata:
+  name: slack-code-channels
+spec:
+  agent: cody-outcome
+  source:
+    provider: slack
+    channels: ["code:*"]

@@ -451,8 +451,10 @@ spec:
                       message: Specify exactly one of resourceID or channels
                     - rule: "!has(self.channels) || self.provider == 'slack'"
                       message: channels requires the Slack provider
-                    - rule: "!has(self.channels) || !('*' in self.channels) || size(self.channels) == 1"
+                    - rule: "!has(self.channels) || size(self.channels) == 1 || !('*' in self.channels || 'code:*' in self.channels)"
                       message: A wildcard must be the only channel selector
+                    - rule: "!has(self.resourceID) || self.resourceID != 'code:*'"
+                      message: "Declare code:* in Slack channels only"
                     - rule: >-
                         self.provider != 'github' || (has(self.resourceID) && self.resourceID.matches('^[1-9][0-9]{0,18}$') && (size(self.resourceID) < 19 || self.resourceID <= '9223372036854775807'))
                       message: GitHub resourceID must be a canonical positive 64-bit repository ID
@@ -471,11 +473,10 @@ spec:
                     channels:
                       type: array
                       description: >-
-                        Ordinary Slack channels. A sole '*' declares this workspace's default;
-                        exact channel routes take precedence. Requires hosted and execution
-                        controllers supporting default/override routing. Source policy still
-                        authorizes each concrete channel. Existing threads retain installation
-                        ownership; Agent selection uses current local routes per new command.
+                        For ordinary Slack channels, exact IDs take precedence over a sole '*'.
+                        A sole 'code:*' selects verified Slack Code Channels and requires
+                        Code Channel support in both planes. Each channel has one conversation.
+                        Source policy authorizes each concrete channel.
                       x-kubernetes-list-type: set
                       minItems: 1
                       maxItems: 256
@@ -483,7 +484,7 @@ spec:
                         type: string
                         minLength: 1
                         maxLength: 256
-                        pattern: '^([A-Z][A-Z0-9]+|\*)$'
+                        pattern: '^([A-Z][A-Z0-9]+|\*|code:\*)$'
                     resourceID:
                       type: string
                       minLength: 1
