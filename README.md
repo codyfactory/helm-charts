@@ -4,6 +4,17 @@ This is the canonical public chart source for Cody's customer execution plane. C
 
 Chart defaults pin execution build `0.7.7-dev.48986576889.1`, runtime release `0.6.0`, and delivery protocol 7. The control plane must already use protocol 7. See [UPGRADE.md](UPGRADE.md) for the breaking protocol change, CRD updates, and supported upgrade requirements.
 
+## First installation checklist
+
+[Read the quickstart](https://cody.so/docs/quickstart) and [check prerequisites](https://cody.so/docs/prerequisites) before registering. The examples cover [chart 0.6.19](cody-execution-0.6.19.tgz) and [chart 0.6.26](cody-execution-0.6.26.tgz). Install the version assigned by the portal. The source Chart.yaml version may differ from the published package.
+
+- Reserve a fresh namespace, release name and explicit context. Coordinate cluster-wide CRDs. Allow release management, Secrets, RBAC, service accounts, workloads, services, Jobs, Cody objects and PVC inventory. Storage must provision the receipt claim (1 GiB) and sandbox workspaces (1 GiB each).
+- Allow Kubernetes API access, DNS, outbound gateway HTTPS, registry pulls from ghcr.io and chart access via raw.githubusercontent.com. Check quota for the controller, hook and sandbox. Sandbox requests default to 100m CPU, 256 MiB memory and 1 GiB ephemeral storage. Review actual limits and scheduling settings with the platform owner.
+- The initial test requires approval and available inference credits. For PR reviews also prepare the [GitHub broker](#github-broker) before installing. Supply the broker overlay after the private values. For an internal CA include the trust Secret name in `accessBroker.caSecret`. The broker certificate must cover the GitHub Service DNS name as well as the Kubernetes broker.
+- After a successful test, adapt [the first reviewer](examples/first-review.yaml). Copy the runtime digest, model and endpoint from the installed onboarding Agent. Choose one authorized repository and a check name. Keep the check optional in branch protection. Confirm the default connector, broker TLS, source permissions and network enforcement. Reconcile both resources through GitOps in the installation namespace. Open a non-draft test PR and confirm the check on its current head.
+
+Run `mise run test:first-review` to check the archive digest, render the broker and compare the sample resources against the packaged OpenAPI schemas. This local check excludes CEL evaluation, admission, network enforcement and real GitHub delivery.
+
 ## Independent chart releases
 
 After source changes merge to main and Verify succeeds, Publish chart packages
@@ -251,7 +262,7 @@ accessBroker:
   caSecret: broker-ca
 ```
 
-Provide `tlsSecret` with `tls.crt`/`tls.key` valid for `<release>-broker-kubernetes.<namespace>.svc.cluster.local` and, if enabled, `<release>-broker-azure.<namespace>.svc.cluster.local`. `feedTLSSecret` covers `<release>-broker-feed.<namespace>.svc.cluster.local`. The CA Secret contains `ca.crt` trusting both servers at these internal Service DNS names. Per-leg overrides are available under `accessBroker.transport.sandboxToBroker.mode` and `.brokerToFeed.mode`. Configure certificates only for TLS legs.
+Provide `tlsSecret` with `tls.crt`/`tls.key` valid for `<release>-broker-kubernetes.<namespace>.svc.cluster.local` and each enabled broker, including `<release>-broker-github.<namespace>.svc.cluster.local` for GitHub and `<release>-broker-azure.<namespace>.svc.cluster.local` for Azure. `feedTLSSecret` covers `<release>-broker-feed.<namespace>.svc.cluster.local`. The CA Secret contains `ca.crt` trusting both servers at these internal Service DNS names. Per-leg overrides are available under `accessBroker.transport.sandboxToBroker.mode` and `.brokerToFeed.mode`. Configure certificates only for TLS legs.
 
 Alternatively, if cert-manager is already installed, set `accessBroker.issuerRef: {name: platform-internal, kind: ClusterIssuer}` instead of `tlsSecret` and `feedTLSSecret`. The chart creates Certificates for the enabled TLS legs. The issuer must support the internal Service DNS names. `issuerRef` requires `caSecret` and fails at render time when it is missing; the chart does not infer CA trust from an issuer. Do not configure managed and existing TLS Secrets together. Roll the corresponding broker/controller workloads after certificate renewal so the listeners load the new key pair.
 
@@ -266,6 +277,8 @@ The Kubernetes broker accepts only GET/HEAD requests and denies Secret reads in 
 Broker pods use non-root, restricted capabilities and read-only filesystems without fixed UID/fsGroup. This does not validate the whole installation on OpenShift: sandbox runtime requirements and CNI behavior still need acceptance. Projected-token deployment, mesh enforcement and plaintext deployment acceptance remain unverified. Use a controlled Agent turn to test allowed reads, denied operations, identity changes, lease expiry and feed outages before enabling shared workloads.
 
 ## GitHub broker
+
+With chart-managed Cilium policy enabled, the source chart uses the exact HTTPS gateway hostname on port 443 for sandbox DNS, TLS and egress. Check the gateway against the portal before installing. Both published examples (0.6.19 and 0.6.26) allow api.cody.so by default. If your assigned gateway differs, include only its approved DNS hostname in `networkPolicy.toolDomains` for the gateway, preserving any existing approved entries. The older charts still allow api.cody.so. If that extra destination is unacceptable, use an externally enforced policy or wait for an updated assigned chart.
 
 Enable `accessBroker.github.enabled` with the controller/runtime revision that adds
 GitHub broker support. `examples/github-broker.yaml` shows the Cilium network and

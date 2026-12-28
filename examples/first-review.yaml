@@ -1,0 +1,27 @@
+apiVersion: execution.cody.so/v1alpha1
+kind: Agent
+metadata:
+  name: first-reviewer
+spec:
+  image: ghcr.io/codyfactory/cody-runtime-general@sha256:e02254faaebc466a5a79452db05de9211710710d1cbe790d29161a7730b5d78a
+  codex: {}
+  inference:
+    model: cody/codex-v1
+    endpoint: https://api.cody.so/inference
+  agentsMD: |
+    Review changed behavior for correctness. Look for off-by-one errors.
+    For each defect give a concrete input, the expected result and the actual result.
+---
+apiVersion: execution.cody.so/v1alpha1
+kind: Workflow
+metadata:
+  name: first-review
+spec:
+  agent: first-reviewer
+  github:
+    repository: example/application
+    "on":
+      pullRequest:
+        actions: [opened, reopened, ready_for_review, synchronize]
+    reporting:
+      checkName: Cody first review

@@ -6,7 +6,7 @@ helm = "4.3.1"
 kubectl = "1.37.2"
 
 [tasks.verify]
-run = "helm lint --strict charts/cody-execution --values examples/lint-values.yaml && bash tests/templates.sh && node --test tests/*.test.mjs && actionlint"
+run = "helm lint --strict charts/cody-execution --values examples/lint-values.yaml && bash tests/templates.sh && node --test tests/*.test.mjs && mise run test:first-review && actionlint"
 
 [tasks.package]
 run = "helm package charts/cody-execution --destination artifacts"
@@ -14,3 +14,7 @@ run = "helm package charts/cody-execution --destination artifacts"
 [tasks."release:package"]
 description = "Package a versioned release from a temporary chart copy; arguments: version execution-digest native-digest output-dir"
 run = "node scripts/package.mjs"
+
+[tasks."test:first-review"]
+tools = { uv = "0.7.20" }
+run = "bash tests/first-review.sh"
