@@ -130,6 +130,13 @@ The first registration enables channel discovery for this workspace. Removing
 the Workflow stops new Code Channel work. Discovery continues so those mentions
 cannot reach an ordinary route.
 
+## Codex reasoning effort
+
+Use `spec.codex.reasoningEffort: persistent` for an Agent whose execution
+plane, runtime image and inference model support Codex Persistent mode.
+Upgrade the Agent CRD and those components before selecting it. An empty
+`codex: {}` still selects `high`. Workspace retention is configured separately.
+
 ## Agent assets and controller access
 
 Authentication is selected on each Agent skill/reference entry. Omit `auth` for

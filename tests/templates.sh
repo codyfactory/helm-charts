@@ -438,6 +438,8 @@ done
 crds="$(helm show crds "$chart")"
 rg -q "class: \{type: string, minLength: 1, maxLength: 63" <<<"$crds"
 rg -q '^                sandboxClasses:$' <<<"$crds"
+rg -q -F 'enum: [none, minimal, low, medium, high, xhigh, persistent]' <<<"$crds"
+rg -q -F 'enum: [low, medium, high, max]' <<<"$crds"
 
 helm show crds "$chart" | awk '
   /^kind: CustomResourceDefinition$/ { workflow=0; inSpec=0; schedule=0; reporting=0 }

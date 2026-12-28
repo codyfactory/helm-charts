@@ -89,7 +89,7 @@ spec:
                   additionalProperties:
                     type: string
                     nullable: true
-                    enum: [none, minimal, low, medium, high, xhigh]
+                    enum: [none, minimal, low, medium, high, xhigh, persistent]
                   x-kubernetes-validations:
                     - rule: "dyn(self) != null && self.all(k, k == 'reasoningEffort' && dyn(self[k]) != null)"
                       message: codex accepts only a non-null reasoningEffort; use an empty object for high
