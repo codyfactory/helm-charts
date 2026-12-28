@@ -113,6 +113,23 @@ or an existing workspace grant may execute. Source authorization and Slack app
 access still apply to each mention. Helm does not create these customer Workflows
 or grant sources automatically.
 
+### Slack Code Channels
+
+Use [one Workflow](examples/slack-code-channels.yaml) with `channels: ["code:*"]`
+for manually created Code Channels in the resolved workspace. The selector must
+stand alone. Keep ordinary channel IDs and the `*` default in separate Workflows.
+Use a concrete channel ID for scheduled reports.
+
+Upgrade both planes and [apply the CRD](UPGRADE.md) before using this selector.
+Enable Code Channels in the Slack app, reauthorize its channel metadata scopes
+and make sure the referenced Agent exists. Select the app when creating a
+Code Channel, then mention it in each instruction. Top-level messages and
+threaded mentions share the same retained session. Source grants still apply.
+
+The first registration enables channel discovery for this workspace. Removing
+the Workflow stops new Code Channel work. Discovery continues so those mentions
+cannot reach an ordinary route.
+
 ## Agent assets and controller access
 
 Authentication is selected on each Agent skill/reference entry. Omit `auth` for
