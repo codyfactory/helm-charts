@@ -210,6 +210,21 @@ rg -q -- '--github-broker-service-account=default/fixture-broker-github' <<<"$gi
 rg -q '"githubEndpoint":"https://fixture-broker-github.default.svc.cluster.local"' <<<"$github"
 rg -q 'name: fixture-github-broker' <<<"$github"
 printf '%s\n' "$github" | validate_documents
+for origin in https://gateway.example.test https://Gateway.Example.Test:443/; do
+  policy="$(helm template fixture "$chart" -f "$values" -f examples/github-broker.yaml --set-string "gatewayURL=$origin" -s templates/network-policy.yaml)"
+  test "$(rg -c 'matchName: "gateway.example.test"' <<<"$policy")" = 2
+  rg -Fq 'serverNames: ["gateway.example.test"]' <<<"$policy"
+  if rg -Fq 'api.cody.so' <<<"$policy"; then
+    echo "Unexpected default gateway in a custom installation" >&2
+    exit 1
+  fi
+done
+for origin in 'https://*.example.test' 'https://api.github.com' 'https://user@example.test' 'http://example.test' 'https://example.test:9999' 'https://127.0.0.1' 'https://example.test/path'; do
+  if helm template fixture "$chart" -f "$values" -f examples/github-broker.yaml --set-string "gatewayURL=$origin" >/dev/null 2>&1; then
+    echo "Unexpected gateway accepted by Cilium policy: $origin" >&2
+    exit 1
+  fi
+done
 for invalid in 'networkPolicy.toolDomains[0]=github.com' 'networkPolicy.toolDomains[0]=api.github.com' 'accessBroker.enabled=false' 'accessBroker.github.upstreamHosts={}' ; do
   if helm template fixture "$chart" -f "$values" -f examples/github-broker.yaml --set "$invalid" >/dev/null 2>&1; then
     echo "Invalid GitHub configuration rendered: $invalid" >&2

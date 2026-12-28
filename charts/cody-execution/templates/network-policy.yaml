@@ -1,14 +1,26 @@
+{{- $domains := .Values.networkPolicy.toolDomains }}
+{{- if .Values.networkPolicy.enabled }}
+{{- $origin := lower (trimSuffix "/" .Values.gatewayURL) }}
+{{- if not (regexMatch "^https://[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?([.][a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+(:443)?$" $origin) }}
+{{- fail "Cilium sandbox egress requires gatewayURL to be an HTTPS DNS origin on port 443" }}
+{{- end }}
+{{- $host := trimSuffix ":443" (trimPrefix "https://" $origin) }}
+{{- if or (gt (len $host) 253) (regexMatch "^[0-9.]+$" $host) }}
+{{- fail "Cilium sandbox egress requires a gateway DNS name" }}
+{{- end }}
+{{- $domains = prepend $domains $host | uniq }}
+{{- end }}
 {{- if .Values.accessBroker.tools.enabled }}
 {{- $hosts := list }}
 {{- range concat .Values.accessBroker.tools.externalEndpoints .Values.accessBroker.tools.internalEndpoints }}{{- $hosts = append $hosts (trimSuffix "." (lower .host)) }}{{- end }}
-{{- range .Values.networkPolicy.toolDomains }}
+{{- range $domains }}
 {{- if has (trimSuffix "." (lower .)) $hosts }}{{- fail "Toolbox hosts must not appear in networkPolicy.toolDomains" }}{{- end }}
 {{- end }}
 {{- end }}
 {{- if and .Values.accessBroker.packages.enabled (ne .Values.accessBroker.networkPolicy.provider "none") }}
 {{- $hosts := list }}
 {{- range concat .Values.accessBroker.packages.upstreamHosts (include "cody.packageDownloadHosts" . | fromJsonArray) }}{{- $hosts = append $hosts (lower .) }}{{- end }}
-{{- range .Values.networkPolicy.toolDomains }}
+{{- range $domains }}
 {{- if or (contains "*" .) (has (lower .) $hosts) }}
 {{- fail "Package registry hosts must not appear in networkPolicy.toolDomains" }}
 {{- end }}
@@ -19,7 +31,7 @@
 {{- range concat .Values.accessBroker.github.upstreamHosts (include "cody.githubDownloadDomains" . | fromJsonArray) }}
 {{- $githubHosts = append $githubHosts (lower .) }}
 {{- end }}
-{{- range .Values.networkPolicy.toolDomains }}
+{{- range $domains }}
 {{- $tool := lower . }}
 {{- if contains "*" $tool }}
 {{- fail "Brokered GitHub sandbox tool domains must not contain wildcards" }}
@@ -35,7 +47,7 @@
 {{- end }}
 {{- end }}
 {{- if .Values.networkPolicy.enabled }}
-{{- range .Values.networkPolicy.toolDomains }}
+{{- range $domains }}
 {{- if or (contains "openrouter" (lower .)) (contains "openai" (lower .)) (contains "anthropic" (lower .)) (contains "*" .) }}
 {{- fail "networkPolicy.toolDomains must not permit provider domains or wildcards" }}
 {{- end }}
@@ -62,7 +74,6 @@ spec:
               protocol: ANY
           rules:
             dns:
-              - matchName: api.cody.so
               - matchName: {{ printf "%s-execution-plane.%s.svc.cluster.local" .Release.Name .Release.Namespace | quote }}
               {{- if .Values.accessBroker.enabled }}
               - matchName: {{ printf "%s-broker-kubernetes.%s.svc.cluster.local" .Release.Name .Release.Namespace | quote }}
@@ -81,17 +92,10 @@ spec:
               - matchName: api.loganalytics.io
               {{- end }}
               {{- end }}
-              {{- range .Values.networkPolicy.toolDomains }}
+              {{- range $domains }}
               - matchName: {{ . | quote }}
               {{- end }}
-    - toFQDNs:
-        - matchName: api.cody.so
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
-          serverNames: [api.cody.so]
-    {{- range .Values.networkPolicy.toolDomains }}
+    {{- range $domains }}
     - toFQDNs:
         - matchName: {{ . | quote }}
       toPorts:
