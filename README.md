@@ -130,7 +130,7 @@ The first registration enables channel discovery for this workspace. Removing
 the Workflow stops new Code Channel work. Discovery continues so those mentions
 cannot reach an ordinary route.
 
-To opt in to native Slack question cards, enable Slack Interactivity on the
+To opt in to Slack question cards, enable Slack Interactivity on the
 app and point its Request URL at the same `/slack/events` endpoint. Upgrade
 the control plane, execution runner and Workflow CRD before setting
 `spec.source.questionCards` on a `code:*` Workflow.
@@ -140,8 +140,14 @@ source:
   provider: slack
   channels: ["code:*"]
   questionCards:
+    renderer: buttons
     notifyChannel: true
 ```
+
+Set `renderer: buttons` for standard Block Kit buttons. A single choice
+submits immediately. For several questions, select a radio button for
+each and press **Submit**. Omit `renderer` or set it to `native` to use
+Slack's question block. Both accept tagged replies in the question thread.
 
 Set `notifyChannel` to `false` for cards without a channel mention. Only
 blocking questions can notify the channel. Omit `questionCards` to keep
