@@ -2,11 +2,15 @@
 set -euo pipefail
 output=$(mktemp)
 trap 'rm -f "$output"' EXIT
-for archive in cody-execution-0.6.19.tgz cody-execution-0.6.26.tgz; do
-  expected=$(awk -v file="/$archive" '/digest:/{d=$2} index($0,file){print d;exit}' index.yaml)
-  echo "$expected  $archive" | shasum -a 256 -c -
+for archive in cody-execution-0.6.19.tgz cody-execution-0.6.26.tgz charts/cody-execution; do
+  values=examples/lint-values.yaml
+  if [[ "$archive" == *.tgz ]]; then
+    values=tests/published-values.yaml
+    expected=$(awk -v file="/$archive" '/digest:/{d=$2} index($0,file){print d;exit}' index.yaml)
+    echo "$expected  $archive" | shasum -a 256 -c -
+  fi
   helm template demo "$archive" --namespace cody --include-crds \
-    -f examples/lint-values.yaml -f examples/github-broker.yaml \
+    -f "$values" -f examples/github-broker.yaml \
     --set accessBroker.caSecret=cody-broker-ca >"$output"
   uv run --quiet --with pyyaml==6.0.3 --with jsonschema==4.25.1 python - "$output" <<'PY'
 import sys, yaml, jsonschema
@@ -30,7 +34,7 @@ assert workflow["spec"]["github"]["repository"] == "example/application"
 assert any(x["kind"] == "Service" and x["metadata"]["name"] == "demo-broker-github" for x in docs)
 assert any(x["kind"] == "Agent" and x["spec"]["inference"] == agent["spec"]["inference"] for x in docs)
 PY
-  helm template demo "$archive" --namespace cody -f examples/lint-values.yaml -f examples/github-broker.yaml \
+  helm template demo "$archive" --namespace cody -f "$values" -f examples/github-broker.yaml \
     --set 'gatewayURL=https://gateway.example.test,networkPolicy.toolDomains[0]=gateway.example.test' \
     -s templates/network-policy.yaml >"$output"
   test "$(rg -c 'matchName: "gateway.example.test"' "$output")" = 2

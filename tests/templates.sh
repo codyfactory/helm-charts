@@ -410,13 +410,46 @@ assert_sandbox_argument() {
 }
 assert_sandbox_argument "$rendered" --sandbox-node-selector '"{}"'
 assert_sandbox_argument "$rendered" --sandbox-tolerations '"[]"'
-assert_sandbox_argument "$rendered" --sandbox-ephemeral-storage-request '"1Gi"'
-assert_sandbox_argument "$rendered" --sandbox-ephemeral-storage-limit '"2Gi"'
-placement="$(helm template fixture "$chart" -f "$values" --set-json 'sandbox.nodeSelector={"pool":"reviews"}' --set-json 'sandbox.tolerations=[{"key":"reviews","operator":"Exists","effect":"NoSchedule"}]' --set 'sandbox.resources.requests.ephemeral-storage=3Gi,sandbox.resources.limits.ephemeral-storage=6Gi')"
+assert_sandbox_argument "$rendered" --sandbox-storage ''
+assert_sandbox_argument "$rendered" --sandbox-idle-timeout '"1h"'
+placement="$(helm template fixture "$chart" -f "$values" --set-json 'sandbox.nodeSelector={"pool":"reviews"}' --set-json 'sandbox.tolerations=[{"key":"reviews","operator":"Exists","effect":"NoSchedule"}]' --set-json 'sandbox.storage={"type":"persistent","size":"10Gi","className":"fast"}')"
 assert_sandbox_argument "$placement" --sandbox-node-selector '"{\"pool\":\"reviews\"}"'
 assert_sandbox_argument "$placement" --sandbox-tolerations '"[{\"effect\":\"NoSchedule\",\"key\":\"reviews\",\"operator\":\"Exists\"}]"'
-assert_sandbox_argument "$placement" --sandbox-ephemeral-storage-request '"3Gi"'
-assert_sandbox_argument "$placement" --sandbox-ephemeral-storage-limit '"6Gi"'
+assert_sandbox_argument "$placement" --sandbox-storage '"{\"className\":\"fast\",\"size\":\"10Gi\",\"type\":\"persistent\"}"'
+assert_refused() {
+  local expected="$1" output
+  shift
+  if output="$(helm template fixture "$chart" -f "$values" "$@" 2>&1)"; then
+    echo "Expected a refusal: $*" >&2
+    exit 1
+  fi
+  if ! rg -qF -- "$expected" <<<"$output"; then
+    printf 'Expected "%s", got: %s\n' "$expected" "$output" >&2
+    exit 1
+  fi
+}
+assert_refused 'sandbox.workspaceSize was removed; set sandbox.storage.size' --set sandbox.workspaceSize=10Gi
+assert_refused 'sandbox.storageClass was removed; set sandbox.storage.className' --set sandbox.storageClass=fast
+assert_refused 'sandbox.resources accepts cpu and memory only; set sandbox.storage.size' --set 'sandbox.resources.requests.ephemeral-storage=3Gi'
+assert_refused 'sandbox.resources accepts cpu and memory only; set sandbox.storage.size' --set 'sandbox.resources.limits.ephemeral-storage=3Gi'
+assert_refused 'sandbox.storage.className applies to persistent storage only' --set sandbox.storage.type=temporary,sandbox.storage.className=fast
+assert_refused "missing property 'type'" --set sandbox.storage.size=20Gi
+assert_refused "missing property 'type'" --set sandbox.storage.className=fast
+assert_refused "additional properties 'sise' not allowed" --set sandbox.storage.type=temporary,sandbox.storage.sise=20Gi
+assert_refused 'scheduling.active_turns was renamed to scheduling.activeTurns' --set scheduling.active_turns=1
+assert_refused 'scheduling.admission_window was renamed to scheduling.admissionWindow' --set scheduling.admission_window=1
+assert_refused 'scheduling.idle_sandboxes was renamed to scheduling.idleSandboxes' --set scheduling.idle_sandboxes=1
+assert_refused 'scheduling.default_source_active_limit was renamed to scheduling.defaultSourceActiveLimit' --set scheduling.default_source_active_limit=1
+assert_refused 'scheduling.default_lane_active_limit was renamed to scheduling.defaultLaneActiveLimit' --set scheduling.default_lane_active_limit=1
+assert_refused 'scheduling.source_overrides was renamed to scheduling.sourceOverrides' --set-json 'scheduling.source_overrides=[]'
+assert_refused 'scheduling.lane_overrides was renamed to scheduling.laneOverrides' --set-json 'scheduling.lane_overrides=[]'
+if missing="$(sed '/^  activeTurns:/d' "$values" | helm template fixture "$chart" -f - 2>&1)"; then
+  echo 'Scheduling accepted values without activeTurns' >&2
+  exit 1
+fi
+rg -qF 'scheduling.activeTurns is required' <<<"$missing"
+helm template fixture "$chart" -f "$values" --set scheduling.idleSandboxes=0 | rg -qF 'idleSandboxes\":0'
+rg -U -q 'resources: \[agents/status\]\n\s+verbs: \[update, patch\]' <<<"$rendered"
 for invalid in 'sandbox.nodeSelector={"pool":2}' 'sandbox.tolerations={}' 'sandbox.tolerations=[{"operator":"Invalid"}]'; do
   if helm template fixture "$chart" -f "$values" --set-json "$invalid" >/dev/null 2>&1; then
     echo "Invalid placement unexpectedly rendered: $invalid" >&2

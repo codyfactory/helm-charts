@@ -3,11 +3,10 @@ installation: installation-fixture
 gatewayURL: https://api.cody.so
 installationToken: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 scheduling:
-  idle_sandboxes: 1
-  active_turns: 1
-  admission_window: 1
-  default_source_active_limit: 1
-  default_lane_active_limit: 1
+  activeTurns: 1
+  admissionWindow: 1
+  defaultSourceActiveLimit: 1
+  defaultLaneActiveLimit: 1
 receipts:
   initializeOnInstall: true
 onboarding:

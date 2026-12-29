@@ -4,8 +4,6 @@ metadata:
   name: sre-scheduled-session
 spec:
   agent: sre
-  sandbox:
-    continuity: reuse
   schedule:
     cron: "17,47 * * * *"
     timezone: UTC

@@ -114,9 +114,9 @@ spec:
             - --asset-access-config
             - /asset-access/config.json
             {{- end }}
-            {{- with $.Values.sandbox.storageClass }}
-            - --sandbox-storage-class
-            - {{ . | quote }}
+            {{- with $.Values.sandbox.storage }}
+            - --sandbox-storage
+            - {{ . | toJson | quote }}
             {{- end }}
             - --sandbox-node-selector
             - {{ $.Values.sandbox.nodeSelector | toJson | quote }}
@@ -126,12 +126,6 @@ spec:
             - --sandbox-classes
             - {{ . | toJson | quote }}
             {{- end }}
-            - --sandbox-ephemeral-storage-request
-            - {{ index $.Values.sandbox.resources.requests "ephemeral-storage" | quote }}
-            - --sandbox-ephemeral-storage-limit
-            - {{ index $.Values.sandbox.resources.limits "ephemeral-storage" | quote }}
-            - --sandbox-workspace-size
-            - {{ $.Values.sandbox.workspaceSize | quote }}
             - --sandbox-cpu-request
             - {{ $.Values.sandbox.resources.requests.cpu | quote }}
             - --sandbox-memory-request

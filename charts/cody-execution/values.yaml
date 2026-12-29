@@ -19,19 +19,16 @@ sandbox:
   tolerations: []
   # Sandbox classes that AccessProfiles grant and Agents request, keyed by class name.
   classes: {}
-  storageClass: ""
-  workspaceSize: 1Gi
-  idleTimeout: 15m
+  storage: {}
+  idleTimeout: 1h
   retention: 720h
   resources:
     requests:
       cpu: 100m
       memory: 256Mi
-      ephemeral-storage: 1Gi
     limits:
       cpu: "2"
       memory: 2Gi
-      ephemeral-storage: 2Gi
 networkPolicy:
   enabled: false
   toolDomains: []

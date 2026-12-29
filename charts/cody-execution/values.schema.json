@@ -29,8 +29,7 @@
               "type": "object",
               "required": [
                 "cpu",
-                "memory",
-                "ephemeral-storage"
+                "memory"
               ],
               "properties": {
                 "cpu": {
@@ -41,13 +40,6 @@
                   "minLength": 1
                 },
                 "memory": {
-                  "type": [
-                    "string",
-                    "number"
-                  ],
-                  "minLength": 1
-                },
-                "ephemeral-storage": {
                   "type": [
                     "string",
                     "number"
@@ -60,8 +52,7 @@
               "type": "object",
               "required": [
                 "cpu",
-                "memory",
-                "ephemeral-storage"
+                "memory"
               ],
               "properties": {
                 "cpu": {
@@ -77,27 +68,10 @@
                     "number"
                   ],
                   "minLength": 1
-                },
-                "ephemeral-storage": {
-                  "type": [
-                    "string",
-                    "number"
-                  ],
-                  "minLength": 1
                 }
               }
             }
           }
-        },
-        "workspaceSize": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^\\+?([0-9]*[1-9][0-9]*(\\.[0-9]+)?|[0-9]*\\.[0-9]*[1-9][0-9]*)([eE][+-]?[0-9]+|[numkMGTPE]|[KMGTPE]i)?$"
-        },
-        "storageClass": {
-          "type": "string",
-          "maxLength": 253,
-          "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
         },
         "nodeSelector": {
           "type": "object",
@@ -177,7 +151,41 @@
               }
             }
           }
-        }
+        },
+        "storage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "temporary",
+                "persistent"
+              ]
+            },
+            "size": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\+?([0-9]*[1-9][0-9]*(\\.[0-9]+)?|[0-9]*\\.[0-9]*[1-9][0-9]*)([eE][+-]?[0-9]+|[numkMGTPE]|[KMGTPE]i)?$"
+            },
+            "className": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253,
+              "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
+            }
+          },
+          "if": {
+            "minProperties": 1
+          },
+          "then": {
+            "required": [
+              "type"
+            ]
+          }
+        },
+        "workspaceSize": true,
+        "storageClass": true
       },
       "additionalProperties": false
     },
@@ -213,40 +221,33 @@
     "scheduling": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "active_turns",
-        "admission_window",
-        "idle_sandboxes",
-        "default_source_active_limit",
-        "default_lane_active_limit"
-      ],
       "properties": {
-        "active_turns": {
+        "activeTurns": {
           "type": "integer",
           "minimum": 1,
           "maximum": 10000
         },
-        "admission_window": {
+        "admissionWindow": {
           "type": "integer",
           "minimum": 1,
           "maximum": 10000
         },
-        "default_source_active_limit": {
+        "defaultSourceActiveLimit": {
           "type": "integer",
           "minimum": 1,
           "maximum": 10000
         },
-        "default_lane_active_limit": {
+        "defaultLaneActiveLimit": {
           "type": "integer",
           "minimum": 1,
           "maximum": 10000
         },
-        "idle_sandboxes": {
+        "idleSandboxes": {
           "type": "integer",
           "minimum": 0,
           "maximum": 10000
         },
-        "source_overrides": {
+        "sourceOverrides": {
           "type": "array",
           "maxItems": 10000,
           "items": {
@@ -254,7 +255,7 @@
             "additionalProperties": false,
             "required": [
               "resource",
-              "active_limit"
+              "activeLimit"
             ],
             "properties": {
               "resource": {
@@ -263,7 +264,7 @@
                 "required": [
                   "provider",
                   "namespace",
-                  "resource_id"
+                  "resourceID"
                 ],
                 "properties": {
                   "provider": {
@@ -275,14 +276,14 @@
                     "minLength": 1,
                     "maxLength": 256
                   },
-                  "resource_id": {
+                  "resourceID": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 256
                   }
                 }
               },
-              "active_limit": {
+              "activeLimit": {
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 10000
@@ -290,7 +291,7 @@
             }
           }
         },
-        "lane_overrides": {
+        "laneOverrides": {
           "type": "array",
           "maxItems": 10000,
           "items": {
@@ -298,8 +299,8 @@
             "additionalProperties": false,
             "required": [
               "resource",
-              "active_limit",
-              "lane_id"
+              "activeLimit",
+              "laneID"
             ],
             "properties": {
               "resource": {
@@ -308,7 +309,7 @@
                 "required": [
                   "provider",
                   "namespace",
-                  "resource_id"
+                  "resourceID"
                 ],
                 "properties": {
                   "provider": {
@@ -320,26 +321,33 @@
                     "minLength": 1,
                     "maxLength": 256
                   },
-                  "resource_id": {
+                  "resourceID": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 256
                   }
                 }
               },
-              "active_limit": {
+              "activeLimit": {
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 10000
               },
-              "lane_id": {
+              "laneID": {
                 "type": "string",
                 "pattern": "^(route|agent):.+",
                 "maxLength": 256
               }
             }
           }
-        }
+        },
+        "active_turns": true,
+        "admission_window": true,
+        "idle_sandboxes": true,
+        "default_source_active_limit": true,
+        "default_lane_active_limit": true,
+        "source_overrides": true,
+        "lane_overrides": true
       }
     },
     "assetAccess": {
