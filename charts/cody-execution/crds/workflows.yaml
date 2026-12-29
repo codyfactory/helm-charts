@@ -465,9 +465,13 @@ spec:
                       maxLength: 256
                     questionCards:
                       type: object
-                      description: Use Slack question blocks for native decisions with choices. Requires Slack Interactivity.
+                      description: Present blocking decisions with choices in Slack. Requires Slack Interactivity.
                       required: [notifyChannel]
                       properties:
+                        renderer:
+                          type: string
+                          enum: [native, buttons]
+                          description: Use the native Slack question block (default) or standard Block Kit buttons.
                         notifyChannel:
                           type: boolean
                           description: Mention @channel only when a new blocking question is posted.
