@@ -130,6 +130,24 @@ The first registration enables channel discovery for this workspace. Removing
 the Workflow stops new Code Channel work. Discovery continues so those mentions
 cannot reach an ordinary route.
 
+To opt in to native Slack question cards, enable Slack Interactivity on the
+app and point its Request URL at the same `/slack/events` endpoint. Upgrade
+the control plane, execution runner and Workflow CRD before setting
+`spec.source.questionCards` on a `code:*` Workflow.
+
+```yaml
+source:
+  provider: slack
+  channels: ["code:*"]
+  questionCards:
+    notifyChannel: true
+```
+
+Set `notifyChannel` to `false` for cards without a channel mention. Only
+blocking questions can notify the channel. Omit `questionCards` to keep
+text questions and tagged thread replies. A question without a set of
+choices uses a tagged thread reply.
+
 ## Codex reasoning effort
 
 Use `spec.codex.reasoningEffort: persistent` for an Agent whose execution

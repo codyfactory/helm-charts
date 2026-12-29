@@ -455,6 +455,8 @@ spec:
                       message: A wildcard must be the only channel selector
                     - rule: "!has(self.resourceID) || self.resourceID != 'code:*'"
                       message: "Declare code:* in Slack channels only"
+                    - rule: "!has(self.questionCards) || (self.provider == 'slack' && has(self.channels) && self.channels == ['code:*'])"
+                      message: "questionCards requires the sole Slack selector code:*"
                     - rule: >-
                         self.provider != 'github' || (has(self.resourceID) && self.resourceID.matches('^[1-9][0-9]{0,18}$') && (size(self.resourceID) < 19 || self.resourceID <= '9223372036854775807'))
                       message: GitHub resourceID must be a canonical positive 64-bit repository ID
@@ -470,6 +472,14 @@ spec:
                       type: string
                       minLength: 1
                       maxLength: 256
+                    questionCards:
+                      type: object
+                      description: Use Slack question blocks for native decisions with choices. Requires Slack Interactivity.
+                      required: [notifyChannel]
+                      properties:
+                        notifyChannel:
+                          type: boolean
+                          description: Mention @channel only when a new blocking question is posted.
                     channels:
                       type: array
                       description: >-
