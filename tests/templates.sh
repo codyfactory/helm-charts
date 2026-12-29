@@ -469,6 +469,9 @@ for invalid in 'sandbox.classes={"Device":{}}' 'sandbox.classes={"device":{"secc
   fi
 done
 crds="$(helm show crds "$chart")"
+rg -Fq "self.channels == ['code:*']" <<<"$crds"
+rg -Fq 'required: [notifyChannel]' <<<"$crds"
+rg -q '^                        notifyChannel:$' <<<"$crds"
 rg -q "class: \{type: string, minLength: 1, maxLength: 63" <<<"$crds"
 rg -q '^                sandboxClasses:$' <<<"$crds"
 rg -q -F 'enum: [none, minimal, low, medium, high, xhigh, persistent]' <<<"$crds"
