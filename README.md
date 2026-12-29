@@ -9,7 +9,7 @@ Chart defaults pin execution build `0.7.7-dev.48986576889.1`, runtime release `0
 [Read the quickstart](https://cody.so/docs/quickstart) and [check prerequisites](https://cody.so/docs/prerequisites) before registering. The examples cover [chart 0.6.19](cody-execution-0.6.19.tgz) and [chart 0.6.26](cody-execution-0.6.26.tgz). Install the version assigned by the portal. The source Chart.yaml version may differ from the published package.
 
 - Reserve a fresh namespace, release name and explicit context. Coordinate cluster-wide CRDs. Allow release management, Secrets, RBAC, service accounts, workloads, services, Jobs, Cody objects and PVC inventory. Storage must provision the receipt claim (1 GiB) and sandbox workspaces (1 GiB each).
-- Allow Kubernetes API access, DNS, outbound gateway HTTPS, registry pulls from ghcr.io and chart access via raw.githubusercontent.com. Check quota for the controller, hook and sandbox. Sandbox requests default to 100m CPU, 256 MiB memory and 1 GiB ephemeral storage. Review actual limits and scheduling settings with the platform owner.
+- Allow Kubernetes API access, DNS, outbound gateway HTTPS, registry pulls from ghcr.io and chart access via raw.githubusercontent.com. Check quota for the controller, hook and sandbox. Sandbox requests default to 100m CPU, 256 MiB memory and 2 GiB ephemeral storage. Review actual limits and scheduling settings with the platform owner.
 - The initial test requires approval and available inference credits. For PR reviews also prepare the [GitHub broker](#github-broker) before installing. Supply the broker overlay after the private values. For an internal CA include the trust Secret name in `accessBroker.caSecret`. The broker certificate must cover the GitHub Service DNS name as well as the Kubernetes broker.
 - After a successful test, adapt [the first reviewer](examples/first-review.yaml). Copy the runtime digest, model and endpoint from the installed onboarding Agent. Choose one authorized repository and a check name. Keep the check optional in branch protection. Confirm the default connector, broker TLS, source permissions and network enforcement. Reconcile both resources through GitOps in the installation namespace. Open a non-draft test PR and confirm the check on its current head.
 
@@ -164,8 +164,8 @@ Missing/incomplete identity configuration fails; there is no anonymous fallback.
 Asset versions prepare in the background; admission uses a complete ready
 selection and checks current authorization. Agent status reports preparation
 state. The separate `assetValidation.size` emptyDir defaults to `2Gi`; it does
-not share receipt storage. `sandbox.storageClass` selects storage for newly
-created Sandbox PVCs; an empty value uses the cluster's default StorageClass.
+not share receipt storage. `sandbox.storage` selects storage for sandboxes; see
+[Sandbox placement and storage](#sandbox-placement-and-storage).
 
 `sandbox.classes` defines named Sandbox pod shapes, keyed by class name:
 `extendedResources`, `supplementalGroups`, `nodeSelector` and `tolerations`.
@@ -549,25 +549,55 @@ patterns. Helm upgrades do not update CRDs; follow [UPGRADE.md](UPGRADE.md).
 Remove pattern-based configuration and settle admitted work before rolling
 back to an engine that does not understand these fields.
 
-## Sandbox placement and local storage
+## Sandbox placement and storage
 
-Chart `0.6.3` wires installation defaults through `sandbox.nodeSelector`, `sandbox.tolerations`, and `sandbox.resources.requests.ephemeral-storage` / `sandbox.resources.limits.ephemeral-storage`. The default execution and onboarding images are pinned to verified `ghcr.io/codyfactory` digests.
+`sandbox.nodeSelector`, `sandbox.tolerations` and `sandbox.resources` set the
+installation defaults. An Agent's present sandbox setting replaces its
+installation default as a whole, including empty maps and lists.
 
-An Agent's present sandbox setting replaces its installation default as a whole,
-including empty maps and lists. The chart's default selector and tolerations are empty.
-The 1Gi ephemeral-storage request, 2Gi limit and 1Gi workspace size are unmeasured
-starting values; size them against representative workloads and measured eviction
-overshoot. Reviews, finding replies and scheduled fresh occurrences use bounded
-`emptyDir`; conversational work and scheduled reuse retain their PVCs. Existing
-PVC size and storage class remain fixed. See the
-[storage and acceptance guide](https://github.com/codyfactory/cody/blob/feat/sandbox-policy/hack/planes/SANDBOX-STORAGE.md).
+`storage` decides whether files and the session outlive the Pod. Set it for the
+installation in `sandbox.storage`, or for one Agent in `spec.sandbox.storage`:
+
+```yaml
+sandbox:
+  storage:
+    type: persistent
+    size: 10Gi
+    className: fast-disks
+```
+
+| | `temporary` | `persistent` |
+|---|---|---|
+| Files and session | Last as long as the Pod | Last until `sandbox.retention` |
+| `size` | Limit for the workspace, `/tmp` and logs together. Default 20Gi | Size of the disk. Default 10Gi |
+| `className` | Refused | StorageClass. Default: the cluster's default class |
+
+- Without any `storage` block, sandboxes use `temporary` with 20Gi.
+- `type` is required in a block. An Agent's block replaces the installation's as a whole.
+- The setting applies to conversations, schedules and reviews alike. A `persistent`
+  Agent creates one disk for each review and for each run of a schedule without
+  `session.ttl`, and keeps it until `sandbox.retention`.
+- Set `type: persistent` for Agents that write code. Work that was not pushed is
+  lost when a temporary Pod stops.
+- A conversation keeps the storage it started with. Later edits apply to new ones.
+- The temporary size is a ceiling, not reserved space. Kubernetes evicts a Pod some
+  time after it passes the limit, so leave free space on the nodes. The 20Gi
+  default has not been load tested.
+
+A Pod stops after `sandbox.idleTimeout`, 1 hour by default. A later mention
+continues on the same disk with `persistent`, or starts a new session from the
+Slack thread with `temporary`. `scheduling.idleSandboxes` optionally limits the
+number of idle Pods; persistent ones stop first.
+
+The Agent status shows the storage in use under `status.storage`.
 
 ### Scheduled session controls
 
-Set `spec.sandbox.continuity: reuse` to share one native conversation across cron
-ticks. The optional `spec.schedule.session.ttl` starts at the first admitted
-tick's nominal time. Without TTL, normal retention applies. A tick opens the
-next session after expiry or retirement.
+Set `spec.schedule.session.ttl` to share one session across cron ticks. The time
+starts at the first admitted tick's nominal time. A tick opens the next session
+after expiry. With `temporary` storage a tick also starts a new session when the
+Pod is gone; the time and the Slack thread stay the same. Without
+`session.ttl`, each tick gets a new sandbox and session.
 
 Omit `spec.schedule.reporting` to record outcomes without Slack publication.
 Schedules with a destination show progress by default. Set
@@ -595,17 +625,12 @@ Upgrade both planes and the Workflow CRD before setting `progress`. Older
 versions can reject the field or post the full answer. Remove the field and
 let admitted runs finish before a downgrade.
 
-Set `continuity: fresh` for an independent sandbox on each occurrence. Each
-reportable occurrence uses the same status-parent/result-thread presentation.
-Fresh schedules cannot declare a session TTL or enable cron follow-ups.
-The removed `reporting.slack.threads` setting is rejected.
-
-Authorized mentions in a reusable cron thread join the current eligible session
-and reply in their incoming thread. An older root can locate the same Workflow's
-current session. With no eligible target, the configured ordinary Slack route
-applies. Omitted `followUps` enables joins for reusable Slack schedules, and
-`followUps: false` disables them. Pause stops ticks while enabled follow-ups
-can continue in an eligible session.
+The removed `reporting.slack.threads` and `reporting.slack.followUps` settings are
+rejected. Every scheduled report accepts replies from people who may use the
+channel, and the schedule's Agent answers. With `session.ttl` a reply joins the
+current session. Otherwise, or when that session is gone, the reply starts from
+the thread, or continues the disk of the run that posted the report. Pausing a
+schedule stops ticks, not replies.
 
 This release requires a clean development installation and coordinated hosted,
 execution and native runtime images. See [UPGRADE.md](UPGRADE.md#cron-hard-cutover).

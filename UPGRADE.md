@@ -48,6 +48,42 @@ Execution reads its installation token at startup, so the explicit restart above
 
 For existing-Secret mode, update only the customer-owned installation Secret using your secret manager/file input. Then use the same explicit rollout restart/status sequence and verify fresh connectivity before revoking the predecessor. Do not switch to inline mode or rotate the runtime/Attach Secret. Reinstalling with lost Helm metadata, retained claims or a missing runtime Secret requires explicit diagnosis, not adoption or fresh initialization. Helm uninstall leaves StatefulSet-generated PVCs, but do not rely on uninstall as a migration procedure.
 
+## Agent storage
+
+**Breaking change.** One `storage` block replaces the separate workspace, disk and
+ephemeral storage settings, and `scheduling` uses camelCase. Old names are refused
+with a message that names the replacement. Nothing is translated.
+
+This release requires delivery protocol `10` on the control plane and the execution
+plane. Update both together, and apply the new CRDs before the Helm upgrade.
+
+**New conversations use temporary storage** unless you set `storage`. Their files and
+session last as long as the Pod. Before you upgrade, set `type: persistent` on Agents
+that write code, or in `sandbox.storage` for the whole installation. The installation
+setting also gives reviews a disk. Existing conversations keep their disks until they
+expire.
+
+| Removed | Use instead |
+|---|---|
+| Values `sandbox.workspaceSize`, Agent `sandbox.workspaceSize` | `sandbox.storage.size` |
+| Values `sandbox.storageClass`, Agent `sandbox.storageClass` | `sandbox.storage.className` |
+| `ephemeral-storage` under `sandbox.resources` | `sandbox.storage.size` with `type: temporary` |
+| Workflow `sandbox.continuity` | `schedule.session.ttl` to share a session; `sandbox.storage` on the Agent for files |
+| Workflow `schedule.reporting.slack.followUps` | Remove it. Every scheduled report accepts replies |
+| `scheduling.active_turns` | `scheduling.activeTurns` |
+| `scheduling.admission_window` | `scheduling.admissionWindow` |
+| `scheduling.idle_sandboxes` | `scheduling.idleSandboxes`, now optional |
+| `scheduling.default_source_active_limit` | `scheduling.defaultSourceActiveLimit` |
+| `scheduling.default_lane_active_limit` | `scheduling.defaultLaneActiveLimit` |
+| `scheduling.source_overrides`, `scheduling.lane_overrides` | `scheduling.sourceOverrides`, `scheduling.laneOverrides` |
+| `active_limit`, `lane_id`, `resource_id` in overrides | `activeLimit`, `laneID`, `resourceID` |
+
+Other defaults that change: `sandbox.idleTimeout` is 1 hour instead of 15 minutes, a new
+disk is 10Gi instead of 1Gi, and a temporary sandbox may use 20Gi instead of 2Gi.
+
+A schedule that used `continuity: reuse` without `session.ttl` now starts a new session
+for every tick. Set `session.ttl` to keep sharing one.
+
 ## Runtime 0.6.0 release images
 
 Built from Cody commit `ea17edd892880c1843ef227df4cc3789c9dce802`, product
@@ -145,10 +181,9 @@ existing development installation and core database state.
 4. Apply the new Workflow CRD, enroll a new installation and install with fresh
    credentials and a new initialized receipt journal. Recreate its Agent,
    broker profiles, access policies and test Slack connection/channel grant.
-5. Use `continuity: reuse` for shared cron sessions, optional session TTL and
-   authorized mentions. Remove `reporting.slack.threads`. Omit `followUps` to
-   enable joins or set it false to disable them. Use `continuity: fresh` for
-   independent per-occurrence sandboxes and result threads.
+5. Set `session.ttl` on schedules that share a session. Remove
+   `reporting.slack.threads`. See [Agent storage](#agent-storage) for the
+   settings removed later.
 6. Verify two ticks share a status parent and native session, queue a mention,
    verify retained context, observe TTL rollover and test ordinary Slack
    routing when no cron session remains. Test first in `#cody-v2`.
