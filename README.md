@@ -162,6 +162,27 @@ independent of the question renderer. Use the app's existing Interactivity
 endpoint for Code Channel commands as well. Upgrade the Workflow CRD before
 enabling this option.
 
+## Optional session access
+
+By default anyone who can use a channel can prompt Cody. To restrict a
+single Cody, use a group key from **Settings → Session access → Groups**
+in that Agent's manifest.
+
+```yaml
+spec:
+  sessionAccess:
+    groupRef: "production-operators"
+```
+
+Omit `sessionAccess` to restore channel access. The permanent group key
+accepts 1–63 lowercase letters or digits with internal hyphens. A missing
+or empty group blocks human prompts. Automatic triggers still run. This
+setting leaves Slack and GitHub visibility and workload `accessProfileRef`
+permissions unchanged. Restrict who can edit the Agent.
+
+Follow the [upgrade steps](UPGRADE.md#optional-session-access) before
+enabling it. Verify the reported Agent and group in **Codys**.
+
 ## Codex reasoning effort
 
 Use `spec.codex.reasoningEffort: persistent` for an Agent whose execution

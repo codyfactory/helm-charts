@@ -436,6 +436,8 @@ for invalid in 'sandbox.classes={"Device":{}}' 'sandbox.classes={"device":{"secc
   fi
 done
 crds="$(helm show crds "$chart")"
+rg -Fq 'required: [groupRef]' <<<"$crds"
+rg -Fq "groupRef: {type: string, minLength: 1, maxLength: 63, pattern: '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'}" <<<"$crds"
 rg -Fq "self.channels == ['code:*']" <<<"$crds"
 rg -Fq "!has(self.turnControls) || (self.provider == 'slack' && has(self.channels) && self.channels == ['code:*'])" <<<"$crds"
 rg -q -U '^                    turnControls:\n                      type: boolean$' <<<"$crds"
