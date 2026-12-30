@@ -68,6 +68,11 @@ spec:
                 - rule: "has(self.codex) != has(self.claude)"
                   message: Select exactly one codex or claude harness block
               properties:
+                sessionAccess:
+                  type: object
+                  required: [groupRef]
+                  properties:
+                    groupRef: {type: string, minLength: 1, maxLength: 63, pattern: '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'}
                 accessProfileRef:
                   type: object
                   required: [name]

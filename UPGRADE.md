@@ -48,6 +48,23 @@ Execution reads its installation token at startup, so the explicit restart above
 
 For existing-Secret mode, update only the customer-owned installation Secret using your secret manager/file input. Then use the same explicit rollout restart/status sequence and verify fresh connectivity before revoking the predecessor. Do not switch to inline mode or rotate the runtime/Attach Secret. Reinstalling with lost Helm metadata, retained claims or a missing runtime Secret requires explicit diagnosis, not adoption or fresh initialization. Helm uninstall leaves StatefulSet-generated PVCs, but do not rely on uninstall as a migration procedure.
 
+## Optional session access
+
+Apply control-plane migration 144 and upgrade the control plane and workers
+first. Apply the new Agent CRD as shown above, then upgrade all execution
+plane replicas and the portal. An older CRD can prune `spec.sessionAccess`
+and older binaries can ignore it.
+
+For Slack, add `users:read.email` alongside `users:read` and reauthorize the
+app. For GitHub, approve the app's read-only organization Members permission.
+Under **Settings → Session access**, enable the relevant directories, verify
+the imported accounts and create a group.
+
+Add [the group reference](README.md#optional-session-access) to individual
+Agents. Wait for **Codys** to show the intended rule and test an allowed
+account and a denied account before exposing sensitive sessions. Existing
+Agents need no manifest changes.
+
 ## Runtime 0.6.0 release images
 
 Built from Cody commit `ea17edd892880c1843ef227df4cc3789c9dce802`, product
