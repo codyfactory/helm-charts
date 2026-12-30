@@ -154,6 +154,14 @@ blocking questions can notify the channel. Omit `questionCards` to keep
 text questions and tagged thread replies. A question without a set of
 choices uses a tagged thread reply.
 
+With a control plane, execution runner and sandbox runtime that support turn
+controls, set `spec.source.turnControls: true` on a Codex Workflow using only
+`channels: ["code:*"]`. This enables shared work history, answer receipts,
+live steering and queue management for new turns. It is off by default and
+independent of the question renderer. Use the app's existing Interactivity
+endpoint for Code Channel commands as well. Upgrade the Workflow CRD before
+enabling this option.
+
 ## Codex reasoning effort
 
 Use `spec.codex.reasoningEffort: persistent` for an Agent whose execution
