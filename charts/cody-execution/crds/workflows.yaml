@@ -35,25 +35,13 @@ spec:
                   message: Specify exactly one Workflow source
                 - rule: "!has(self.githubWorkflow) || (has(self.source) && self.source.provider == 'github')"
                   message: A GitHub workflow requires a GitHub source
-                - rule: "!has(self.schedule) || has(self.sandbox)"
-                  message: A scheduled Workflow requires explicit sandbox continuity
-                - rule: "!has(self.sandbox) || has(self.schedule)"
-                  message: Explicit sandbox continuity requires a schedule
-                - rule: "!has(self.schedule) || !has(self.schedule.session) || self.sandbox.continuity == 'reuse'"
-                  message: Scheduled session TTL requires reusable sandbox continuity
-                - rule: >-
-                    !has(self.schedule) || !has(self.schedule.reporting) ||
-                    !has(self.schedule.reporting.slack.followUps) || !self.schedule.reporting.slack.followUps ||
-                    self.sandbox.continuity == 'reuse'
-                  message: Slack follow-ups require reusable sandbox continuity
               properties:
                 sandbox:
                   type: object
-                  required: [continuity]
-                  properties:
-                    continuity:
-                      type: string
-                      enum: [fresh, reuse]
+                  x-kubernetes-preserve-unknown-fields: true
+                  x-kubernetes-validations:
+                    - rule: "false"
+                      message: sandbox is not a Workflow setting; set sandbox.storage on the Agent, and schedule.session.ttl to share one session between runs
                 schedule:
                   type: object
                   required: [cron, timezone, policies]
@@ -90,9 +78,12 @@ spec:
                               type: string
                               x-kubernetes-validations:
                                 - rule: "false"
-                                  message: Slack threads configuration was removed; reporting follows sandbox continuity
+                                  message: Slack threads configuration was removed; reporting follows schedule.session.ttl
                             followUps:
                               type: boolean
+                              x-kubernetes-validations:
+                                - rule: "false"
+                                  message: schedule.reporting.slack.followUps was removed; every scheduled report accepts replies
                             connectorRef:
                               type: string
                               pattern: '^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$'
@@ -582,8 +573,6 @@ spec:
                           format: int64
                           minimum: 60
                           maximum: 2592000
-                        followUps:
-                          type: boolean
                     nextFireTime:
                       type: string
                       format: date-time

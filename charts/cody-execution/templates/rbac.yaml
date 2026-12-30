@@ -22,7 +22,7 @@ rules:
   {{- end }}
   - apiGroups: [execution.cody.so]
     resources: [agents/status]
-    verbs: [update]
+    verbs: [update, patch]
   - apiGroups: [execution.cody.so]
     resources: [workflows/status]
     verbs: [patch]

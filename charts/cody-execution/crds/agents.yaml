@@ -23,6 +23,43 @@ spec:
             status:
               type: object
               properties:
+                conditions:
+                  type: array
+                  maxItems: 8
+                  x-kubernetes-list-type: map
+                  x-kubernetes-list-map-keys: [type]
+                  items:
+                    type: object
+                    required: [type, status, reason, message, lastTransitionTime]
+                    properties:
+                      type:
+                        type: string
+                        maxLength: 316
+                        pattern: '^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$'
+                      status:
+                        type: string
+                        enum: ["True", "False", Unknown]
+                      reason:
+                        type: string
+                        minLength: 1
+                        maxLength: 1024
+                        pattern: '^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$'
+                      message:
+                        type: string
+                        maxLength: 32768
+                      observedGeneration:
+                        type: integer
+                        format: int64
+                        minimum: 0
+                      lastTransitionTime:
+                        type: string
+                        format: date-time
+                storage:
+                  type: object
+                  properties:
+                    type: {type: string}
+                    size: {type: string}
+                    className: {type: string}
                 assets:
                   type: object
                   properties:
@@ -78,6 +115,51 @@ spec:
                   x-kubernetes-preserve-unknown-fields: true
                   properties:
                     class: {type: string, minLength: 1, maxLength: 63, pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?$'}
+                    workspaceSize:
+                      x-kubernetes-int-or-string: true
+                      x-kubernetes-validations:
+                        - rule: "false"
+                          message: sandbox.workspaceSize was removed; set sandbox.storage.size
+                    storageClass:
+                      type: string
+                      x-kubernetes-validations:
+                        - rule: "false"
+                          message: sandbox.storageClass was removed; set sandbox.storage.className
+                    resources:
+                      type: object
+                      x-kubernetes-preserve-unknown-fields: true
+                      properties:
+                        requests:
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                          properties:
+                            ephemeral-storage:
+                              x-kubernetes-int-or-string: true
+                              x-kubernetes-validations:
+                                - rule: "false"
+                                  message: sandbox.resources accepts cpu and memory only; set sandbox.storage.size
+                        limits:
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
+                          properties:
+                            ephemeral-storage:
+                              x-kubernetes-int-or-string: true
+                              x-kubernetes-validations:
+                                - rule: "false"
+                                  message: sandbox.resources accepts cpu and memory only; set sandbox.storage.size
+                    storage:
+                      type: object
+                      x-kubernetes-preserve-unknown-fields: true
+                      required: [type]
+                      x-kubernetes-validations:
+                        - rule: "self.type == 'persistent' || !has(self.className)"
+                          message: sandbox.storage.className applies to persistent storage only
+                      properties:
+                        type: {type: string, enum: [temporary, persistent]}
+                        size:
+                          x-kubernetes-int-or-string: true
+                          pattern: '^\+?([0-9]*[1-9][0-9]*(\.[0-9]+)?|[0-9]*\.[0-9]*[1-9][0-9]*)([eE][+-]?[0-9]+|[numkMGTPE]|[KMGTPE]i)?$'
+                        className: {type: string, minLength: 1, maxLength: 253, pattern: '^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$'}
                 image:
                   type: string
                   maxLength: 512
