@@ -204,7 +204,7 @@ Stop command admission and settle pending selections before upgrading both plane
 
 ## Coordinated GitHub reviews
 
-Upgrade the Workflow CRD and both Cody planes to releases supporting coordinated reviews before applying [the example Workflow](examples/coordinated-review.yaml). Existing single-agent Workflows keep their current declarations. Manage the CRD through your normal GitOps upgrade path.
+Upgrade the Workflow CRD and both Cody planes to releases supporting coordinated reviews before applying [the example Workflow](examples/coordinated-review.yaml). The coordinated Workflow covers open pull requests as soon as its subscription is active. When replacing lanes, retire the old publishers and update the required checks at cutover. Independent single-agent Workflows keep their current declarations. Manage the CRD through your normal GitOps upgrade path.
 
 In your configuration repository, install the named Agent and skill and declare one coordinated Workflow for the repository. Its `spec.github.review.agents` map limits which Agents the repository can select. Omit `spec.agent` and `spec.github.on` for this mode. Commit the following file as `.cody/review.yaml` on the target repository's base branch before enabling the Workflow.
 

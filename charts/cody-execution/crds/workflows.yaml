@@ -189,9 +189,6 @@ spec:
                             items:
                               type: object
                               x-kubernetes-preserve-unknown-fields: true
-                        migration:
-                          type: object
-                          x-kubernetes-preserve-unknown-fields: true
                     policy:
                       description: A named instruction and rule set. Requires an engine release supporting policy document reviews.
                       type: object
