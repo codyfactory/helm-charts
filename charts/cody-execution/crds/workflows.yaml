@@ -264,7 +264,7 @@ spec:
                             message: Specify a repository name
                     "on":
                       type: object
-                      minProperties: 1
+                      required: [pullRequest]
                       properties:
                         pullRequest:
                           type: object
@@ -321,8 +321,6 @@ spec:
                                 type: string
                                 minLength: 1
                                 maxLength: 50
-                        findingReply:
-                          type: object
                     reporting:
                       type: object
                       required: [checkName]
