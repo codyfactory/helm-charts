@@ -174,8 +174,6 @@ spec:
                                 enum: [critical, major, minor]
                               waivers:
                                 type: boolean
-                              evidenceOnlyBundle:
-                                type: string
                         authorities:
                           type: object
                           additionalProperties:

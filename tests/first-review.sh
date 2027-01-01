@@ -50,6 +50,8 @@ with open("examples/coordinated-review.yaml") as f:
 validator = jsonschema.Draft4Validator(spec)
 validator.validate(legacy["spec"])
 validator.validate(coordinated["spec"])
+agent_fields = spec["properties"]["github"]["properties"]["review"]["properties"]["agents"]["additionalProperties"]["properties"]
+assert set(agent_fields) == {"skill", "instructions", "threshold", "policies", "waivers"}
 del coordinated["spec"]["github"]["review"]["agents"]["security-reviewer"]["skill"]
 assert not validator.is_valid(coordinated["spec"])
 PY
