@@ -323,10 +323,6 @@ spec:
                                 maxLength: 50
                         findingReply:
                           type: object
-                          properties:
-                            requireMention:
-                              type: boolean
-                              default: true
                     reporting:
                       type: object
                       required: [checkName]
