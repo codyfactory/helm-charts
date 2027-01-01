@@ -50,9 +50,6 @@ with open("examples/coordinated-review.yaml") as f:
 validator = jsonschema.Draft4Validator(spec)
 validator.validate(legacy["spec"])
 validator.validate(coordinated["spec"])
-github = spec["properties"]["github"]
-assert any("has(self.agent) !=" in v["rule"] for v in spec["x-kubernetes-validations"])
-assert any("has(self.on) != has(self.review)" in v["rule"] for v in github["x-kubernetes-validations"])
 del coordinated["spec"]["github"]["review"]["agents"]["security-reviewer"]["skill"]
 assert not validator.is_valid(coordinated["spec"])
 PY

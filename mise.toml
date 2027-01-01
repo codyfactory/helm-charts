@@ -18,3 +18,7 @@ run = "node scripts/package.mjs"
 [tasks."test:first-review"]
 tools = { uv = "0.7.20" }
 run = "bash tests/first-review.sh"
+
+[tasks."test:coordinated-review"]
+description = "Validate both Workflow modes with server dry runs against a disposable cluster with this chart's CRDs"
+run = "bash tests/coordinated-review.sh"
