@@ -1,0 +1,14 @@
+apiVersion: execution.cody.so/v1alpha1
+kind: Workflow
+metadata:
+  name: orders-review
+spec:
+  github:
+    repository: example/orders
+    reporting:
+      checkName: Cody Review
+    review:
+      agents:
+        security-reviewer:
+          skill: security-review
+          instructions: Verify tenant isolation and authorization.

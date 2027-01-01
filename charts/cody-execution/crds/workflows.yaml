@@ -29,8 +29,9 @@ spec:
           properties:
             spec:
               type: object
-              required: [agent]
               x-kubernetes-validations:
+                - rule: "has(self.agent) != (has(self.github) && has(self.github.review))"
+                  message: Specify either a single agent or a coordinated GitHub review
                 - rule: "(has(self.github) ? 1 : 0) + (has(self.source) ? 1 : 0) + (has(self.schedule) ? 1 : 0) == 1"
                   message: Specify exactly one Workflow source
                 - rule: "!has(self.githubWorkflow) || (has(self.source) && self.source.provider == 'github')"
@@ -135,11 +136,62 @@ spec:
                   maxLength: 63
                 github:
                   type: object
-                  required: ["on", reporting]
+                  required: [reporting]
                   x-kubernetes-validations:
+                    - rule: "has(self.on) != has(self.review)"
+                      message: Specify either event triggers or a coordinated review
+                    - rule: >-
+                        !has(self.review) || (has(self.repository) && !self.repository.contains('*') &&
+                        !has(self.paths) && !has(self.policy) && !has(self.rerunAliases))
+                      message: Coordinated reviews select one repository and use its review definition
                     - rule: "has(self.repository) != has(self.repositories)"
                       message: Specify exactly one of repository or repositories
                   properties:
+                    review:
+                      description: Agents available to the repository's .cody/review.yaml definition.
+                      type: object
+                      required: [agents]
+                      properties:
+                        agents:
+                          type: object
+                          minProperties: 1
+                          additionalProperties:
+                            type: object
+                            required: [skill, instructions]
+                            properties:
+                              skill:
+                                type: string
+                                minLength: 1
+                              instructions:
+                                type: string
+                                minLength: 1
+                              policies:
+                                type: object
+                                additionalProperties:
+                                  type: string
+                              threshold:
+                                type: string
+                                enum: [critical, major, minor]
+                              waivers:
+                                type: boolean
+                              evidenceOnlyBundle:
+                                type: string
+                        authorities:
+                          type: object
+                          additionalProperties:
+                            type: array
+                            items:
+                              type: string
+                        templates:
+                          type: object
+                          additionalProperties:
+                            type: array
+                            items:
+                              type: object
+                              x-kubernetes-preserve-unknown-fields: true
+                        migration:
+                          type: object
+                          x-kubernetes-preserve-unknown-fields: true
                     policy:
                       description: A named instruction and rule set. Requires an engine release supporting policy document reviews.
                       type: object

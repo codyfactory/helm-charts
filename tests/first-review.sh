@@ -36,3 +36,23 @@ PY
   test "$(rg -c 'matchName: "gateway.example.test"' "$output")" = 2
   rg -Fq 'serverNames: ["gateway.example.test"]' "$output"
 done
+
+uv run --quiet --with pyyaml==6.0.3 --with jsonschema==4.25.1 python - <<'PY'
+import jsonschema
+import yaml
+
+with open("charts/cody-execution/crds/workflows.yaml") as f:
+    spec = yaml.safe_load(f)["spec"]["versions"][0]["schema"]["openAPIV3Schema"]["properties"]["spec"]
+with open("examples/first-review.yaml") as f:
+    _, legacy = yaml.safe_load_all(f)
+with open("examples/coordinated-review.yaml") as f:
+    coordinated = yaml.safe_load(f)
+validator = jsonschema.Draft4Validator(spec)
+validator.validate(legacy["spec"])
+validator.validate(coordinated["spec"])
+github = spec["properties"]["github"]
+assert any("has(self.agent) !=" in v["rule"] for v in spec["x-kubernetes-validations"])
+assert any("has(self.on) != has(self.review)" in v["rule"] for v in github["x-kubernetes-validations"])
+del coordinated["spec"]["github"]["review"]["agents"]["security-reviewer"]["skill"]
+assert not validator.is_valid(coordinated["spec"])
+PY

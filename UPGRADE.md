@@ -201,3 +201,18 @@ GitHub Workflow admission is now the only review intake ([Cody #133](https://git
 The paired core change removes per-Workflow command catalogs. Move `spec.github.commands.rerunAliases` to `spec.github.rerunAliases` (likewise for `githubWorkflow`) and remove `commands.entries` and its wrapper. The CRD rejects `commands` with migration guidance. Built-in `review`, `rerun`, `waive` and `help` are available without aliases; an old empty catalog no longer disables commands. Help uses the connector trigger and platform waiver authorization.
 
 Stop command admission and settle pending selections before upgrading both planes. Migrate the CRDs and manifests together with the paired core release before resuming admission. Do not use this schema with old execution binaries; they do not read the flattened aliases. Retain historical receipts unchanged.
+
+## Coordinated GitHub reviews
+
+Upgrade the Workflow CRD and both Cody planes to releases supporting coordinated reviews before applying [the example Workflow](examples/coordinated-review.yaml). Existing single-agent Workflows keep their current declarations. Manage the CRD through your normal GitOps upgrade path.
+
+In your configuration repository, install the named Agent and skill and declare one coordinated Workflow for the repository. Its `spec.github.review.agents` map limits which Agents the repository can select. Omit `spec.agent` and `spec.github.on` for this mode. Commit the following file as `.cody/review.yaml` on the target repository's base branch before enabling the Workflow.
+
+```yaml
+reviewers:
+  - id: security
+    agent: security-reviewer
+    responsibility: Check access to order data across tenants
+    paths: ["src/**"]
+    exclude: ["src/fixtures/**"]
+```
